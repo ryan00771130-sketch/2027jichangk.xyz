@@ -1,0 +1,56 @@
+---
+import RankPortalLayout from '@layouts/RankPortalLayout.astro';
+import { RANKING_ENTRIES, TOP_CATEGORIES, TUTORIAL_INDEX } from '@board/rankings-store';
+---
+
+<RankPortalLayout
+  title="页面未找到 (404) — 2027机场推荐实时口碑排行榜与IEPL专线导航 | 机场K站"
+  description="您访问的页面可能已迁移或下线。请从下方快速直达2027机场推荐总榜单、神行加速与大佬云深度评测、百元内年付专项榜以及六大系统客户端配置教程。"
+  canonicalPath="/404/"
+>
+  <div class="rank-shell" style="padding: 40px 20px 64px;">
+    <section class="rank-panel" style="text-align: center; padding: 40px 24px;">
+      <span class="tray-badge-live rank-num" style="font-size: 13px;">HTTP 404 · 页面未找到</span>
+      <h1 style="margin: 14px 0 10px; font-size: 32px; font-weight: 900; color: var(--rank-ink);">
+        抱歉，您访问的榜单页面不存在或已迁移
+      </h1>
+      <p style="margin: 0 auto 24px; max-width: 620px; font-size: 14.5px; color: var(--rank-ink-secondary);">
+        您可以返回 2027 实时口碑总榜单，或通过下方直达入口浏览 15 家核验 IEPL/IPLC 专线服务商、细分专项榜与主流操作系统客户端配置教程。
+      </p>
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a href="/" class="rank-btn-primary">返回 2027 实时总榜单</a>
+        <a href="/top/annual-under-100/" class="rank-btn-ghost">百元内年付专项榜</a>
+        <a href="/tutorial/windows-clash-verge-rev/" class="rank-btn-ghost">Windows 配置教程</a>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 24px;">
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="font-size: 16px; margin-bottom: 10px;">热门机场评测直达</h2>
+        <ul class="rank-footer-links">
+          {RANKING_ENTRIES.slice(0, 6).map((item) => (
+            <li><a href={`/item/${item.itemKey}/`}>{item.serviceName} 2027 深度评测</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="font-size: 16px; margin-bottom: 10px;">高频细分专项榜</h2>
+        <ul class="rank-footer-links">
+          {TOP_CATEGORIES.slice(0, 6).map((cat) => (
+            <li><a href={`/top/${cat.slug}/`}>{cat.title}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="font-size: 16px; margin-bottom: 10px;">六大系统客户端教程</h2>
+        <ul class="rank-footer-links">
+          {TUTORIAL_INDEX.map((tut) => (
+            <li><a href={`/tutorial/${tut.slug}/`}>{tut.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+</RankPortalLayout>

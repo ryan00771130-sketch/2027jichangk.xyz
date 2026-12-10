@@ -1,0 +1,236 @@
+---
+import {
+  HEADER_RIBBON_CATEGORIES,
+  RANKING_ENTRIES,
+  TOP_CATEGORIES,
+  TUTORIAL_INDEX,
+} from '@board/rankings-store';
+
+interface Props {
+  activePath?: string;
+}
+
+const { activePath = '/' } = Astro.props;
+
+const primaryChannels = [
+  { label: '2027总榜单', href: '/' },
+  { label: '细分专项榜', href: '/top/' },
+  { label: '品牌档案库', href: '/item/' },
+  { label: '双边PK', href: '/battle/' },
+  { label: '优惠码墙', href: '/top/coupon-verified/' },
+  { label: '排障教程', href: '/tutorial/' },
+];
+
+// 构建轻量级客户端全文检索索引（品牌、优惠码、细分榜单、排障教程）
+const searchPayload = [
+  ...RANKING_ENTRIES.map((item) => ({
+    group: '品牌与优惠码',
+    title: item.serviceName,
+    meta: `${item.networkLine} · 月付 ¥${item.monthlyStartRmb.toFixed(1)} · 评分 ${item.upvotesScore}${item.couponToken ? ` · 码 ${item.couponToken}` : ''}`,
+    tag: item.couponToken || item.networkLine,
+    href: `/item/${item.itemKey}/`,
+    keywords: `${item.serviceName} ${item.itemKey} ${item.networkLine} ${item.couponToken} ${item.highlightTag} ${item.protocolList.join(' ')}`.toLowerCase(),
+  })),
+  ...TOP_CATEGORIES.map((cat) => ({
+    group: '细分专项榜',
+    title: cat.title,
+    meta: cat.description,
+    tag: cat.shortLabel,
+    href: `/top/${cat.slug}/`,
+    keywords: `${cat.title} ${cat.shortLabel} ${cat.slug} ${cat.description}`.toLowerCase(),
+  })),
+  ...TUTORIAL_INDEX.map((tut) => ({
+    group: '排障与配置教程',
+    title: tut.title,
+    meta: tut.summary,
+    tag: tut.category,
+    href: `/tutorial/${tut.slug}/`,
+    keywords: `${tut.title} ${tut.category} ${tut.summary} ${tut.slug}`.toLowerCase(),
+  })),
+];
+---
+
+<header class="rank-header">
+  <!-- 第一层主导航：56px -->
+  <div class="rank-shell rank-header-top">
+    <a href="/" class="rank-brand" aria-label="2027 机场K站 首页">
+      <span class="rank-brand-emblem" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12.6 2.4c.5 3.1-1.3 5.2-3 6.9-1.7 1.7-2.8 3.2-2.8 5.4A5.2 5.2 0 0 0 12 20a5.2 5.2 0 0 0 5.2-5.2c0-2.8-1.6-5.2-3.4-7.1-.1 1.6-.8 2.8-1.9 3.6.7-2.6 1.2-5.3.7-8.9Z"
+            fill="currentColor"
+          />
+        </svg>
+      </span>
+      <span class="rank-brand-text">
+        <span class="rank-brand-name">2027 机场K站</span>
+        <span class="rank-brand-sub">实时口碑排行榜 · pSEO</span>
+      </span>
+    </a>
+
+    <nav class="rank-nav" aria-label="主频道导航">
+      {
+        primaryChannels.map((ch) => {
+          let isActive = false;
+          if (ch.href === '/') {
+            isActive = activePath === '/';
+          } else if (ch.href === '/top/coupon-verified/') {
+            isActive = activePath === '/top/coupon-verified/';
+          } else if (ch.href === '/top/') {
+            isActive = activePath.startsWith('/top/') && activePath !== '/top/coupon-verified/';
+          } else {
+            isActive = activePath.startsWith(ch.href);
+          }
+          return (
+            <a
+              href={ch.href}
+              class:list={['rank-nav-link', { 'is-active': isActive }]}
+            >
+              {ch.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <button
+      type="button"
+      class="rank-search-trigger"
+      id="rank-cmdk-trigger"
+      aria-label="打开全站检索 (⌘K)"
+    >
+      <span class="rank-search-trigger-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+          <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span class="rank-search-trigger-text">搜品牌 / 优惠码 / 榜单…</span>
+      </span>
+      <kbd class="rank-kbd">⌘K</kbd>
+    </button>
+  </div>
+
+  <!-- 第二层横向分类标签胶囊带 -->
+  <div class="rank-header-ribbon">
+    <div class="rank-shell">
+      <div class="rank-pill-track" role="navigation" aria-label="高频细分长尾榜单">
+        {
+          HEADER_RIBBON_CATEGORIES.map((cat) => {
+            const href = `/top/${cat.slug}/`;
+            const isActive = activePath === href;
+            return (
+              <a
+                href={href}
+                class:list={['rank-pill-item', { 'is-active': isActive }]}
+              >
+                {cat.shortLabel}
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ⌘K 全站检索弹窗 -->
+<div
+  class="cmdk-backdrop"
+  id="rank-cmdk-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站内全局检索"
+>
+  <div class="cmdk-dialog">
+    <div class="cmdk-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="#64748b" stroke-width="2" />
+        <path d="m20 20-3.5-3.5" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input
+        type="search"
+        id="rank-cmdk-input"
+        class="cmdk-input"
+        placeholder="输入品牌名、优惠码（如 RANK2027A）、IEPL 或排障关键词…"
+        autocomplete="off"
+      />
+      <button type="button" class="cmdk-close" id="rank-cmdk-close">ESC</button>
+    </div>
+    <div class="cmdk-results" id="rank-cmdk-results"></div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ searchPayload }}>
+  (() => {
+    const trigger = document.getElementById('rank-cmdk-trigger');
+    const modal = document.getElementById('rank-cmdk-modal');
+    const input = document.getElementById('rank-cmdk-input');
+    const closeBtn = document.getElementById('rank-cmdk-close');
+    const resultsEl = document.getElementById('rank-cmdk-results');
+
+    if (!trigger || !modal || !input || !closeBtn || !resultsEl) return;
+
+    const renderList = (query) => {
+      const q = (query || '').trim().toLowerCase();
+      const matched = q
+        ? searchPayload.filter((item) => item.keywords.includes(q))
+        : searchPayload.slice(0, 10);
+
+      if (matched.length === 0) {
+        resultsEl.innerHTML =
+          '<div class="cmdk-empty">未找到匹配结果，试试搜索“IEPL”、“不限时”或“Trojan”。</div>';
+        return;
+      }
+
+      const grouped = new Map();
+      for (const item of matched.slice(0, 18)) {
+        if (!grouped.has(item.group)) grouped.set(item.group, []);
+        grouped.get(item.group).push(item);
+      }
+
+      let html = '';
+      for (const [group, items] of grouped.entries()) {
+        html += `<div class="cmdk-group-label">${group}</div>`;
+        for (const item of items) {
+          html += `
+            <a class="cmdk-row" href="${item.href}">
+              <div>
+                <div class="cmdk-row-title">${item.title}</div>
+                <div class="cmdk-row-meta">${item.meta}</div>
+              </div>
+              <span class="cmdk-row-tag rank-num">${item.tag}</span>
+            </a>
+          `;
+        }
+      }
+      resultsEl.innerHTML = html;
+    };
+
+    const openModal = () => {
+      modal.classList.add('is-open');
+      renderList(input.value);
+      setTimeout(() => input.focus(), 10);
+    };
+
+    const closeModal = () => {
+      modal.classList.remove('is-open');
+    };
+
+    trigger.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    input.addEventListener('input', () => renderList(input.value));
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('is-open')) closeModal();
+        else openModal();
+      } else if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+  })();
+</script>

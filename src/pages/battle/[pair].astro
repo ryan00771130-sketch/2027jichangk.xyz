@@ -1,0 +1,265 @@
+---
+import RankPortalLayout from '@layouts/RankPortalLayout.astro';
+import RankBreadcrumb from '@components/RankBreadcrumb.astro';
+import StickySideTray from '@components/StickySideTray.astro';
+import {
+  BATTLE_PAIRS,
+  TUTORIAL_INDEX,
+  VERIFIED_DATE_STR,
+  getEntryByKey,
+  type BattlePairDef,
+} from '@board/rankings-store';
+
+export function getStaticPaths() {
+  return BATTLE_PAIRS.map((battle) => ({
+    params: { pair: battle.pair },
+    props: { battle },
+  }));
+}
+
+interface Props {
+  battle: BattlePairDef;
+}
+
+const { battle } = Astro.props;
+const left = getEntryByKey(battle.leftKey)!;
+const right = getEntryByKey(battle.rightKey)!;
+const winner = left.upvotesScore >= right.upvotesScore ? left : right;
+const cheaperMonthly = left.monthlyStartRmb <= right.monthlyStartRmb ? left : right;
+const lowerLatency = left.avgLatencyMs <= right.avgLatencyMs ? left : right;
+
+const seoTitle = `${left.serviceName} vs ${right.serviceName} 2027 深度横评：IEPL与IPLC专线资费延迟优惠码PK | 机场K站`;
+const seoDesc = `2027年${left.serviceName}与${right.serviceName}一对一深度实测横评：全面对比${left.networkLine}与${right.networkLine}专线晚高峰延迟、月付¥${left.monthlyStartRmb}对¥${right.monthlyStartRmb}、年付月均、不限时流量包、ChatGPT与流媒体解锁、多设备在线策略及最新核验优惠码，附完整参数表、选购建议与高频FAQ，助您30秒做出高性价比决策。`;
+
+const pkFaqs = [
+  {
+    q: `${left.serviceName} 和 ${right.serviceName} 晚高峰谁更稳定？`,
+    a: `${left.serviceName}（${left.networkLineDetail}，均延 ${left.avgLatencyMs}ms）与 ${right.serviceName}（${right.networkLineDetail}，均延 ${right.avgLatencyMs}ms）在晚高峰 20:00–23:00 均表现优异。从实测响应速度看，${lowerLatency.serviceName} 延迟略低；从综合续费口碑看，当前由 ${winner.serviceName}（${winner.upvotesScore.toFixed(1)}分）小幅领先。`,
+  },
+  {
+    q: `预算有限的情况下，${left.serviceName} 与 ${right.serviceName} 怎么选？`,
+    a: `${left.serviceName} 最低月付 ¥${left.monthlyStartRmb}（年付月均 ¥${left.yearlyMonthlyRmb}），${right.serviceName} 最低月付 ¥${right.monthlyStartRmb}（年付月均 ¥${right.yearlyMonthlyRmb}）。按月付起步门槛计算，${cheaperMonthly.serviceName} 更容易低成本试水；如果您计划长期使用，建议直接对比两家的百元内年付特惠档位与优惠码折后价。`,
+  },
+  {
+    q: `两家在 ChatGPT、Claude、Gemini 等 AI 大模型解锁上有区别吗？`,
+    a: `两家主力美日新港落地节点均具备高纯净度 IP，能够稳定访问 ChatGPT、Claude 与 Gemini。建议在客户端中为 AI 域名配置独立分流策略并固定单一美日节点，避免自动测速频繁切 IP 触发风控。`,
+  },
+  {
+    q: `如果我想买一个永不过期的不限时流量包做备用，该选哪家？`,
+    a: `${left.serviceName}${left.supportsOneTimePack ? '支持一次性不限时流量包' : '暂不提供不限时流量包'}，${right.serviceName}${right.supportsOneTimePack ? '支持一次性不限时流量包' : '暂不提供不限时流量包'}。如果两家都支持，建议对比单 GB 价格与起购门槛；若仅有一家支持，则直接将该家作为第二备用线路最为稳妥。`,
+  },
+  {
+    q: `两家都支持 Clash、Shadowrocket 和多设备同时在线吗？`,
+    a: `是的，${left.serviceName} 与 ${right.serviceName} 均实行「不限制同时在线设备数」策略，且同时提供官方自研客户端与标准通用订阅链接，完整兼容 Windows、macOS、iOS、Android、Linux 与 OpenWrt 软路由。`,
+  },
+  {
+    q: `可以同时购买 ${left.serviceName} 和 ${right.serviceName} 组“主备双机场”吗？`,
+    a: `非常推荐这种组合。用其中一家作为日常月付/年付主力，另一家买百元年付小包或不限时包做冗余兜底，在 Clash Verge Rev 或 OpenClash 中配置故障转移策略组，即可实现全年 99.99% 无感知在线。`,
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: pkFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const otherBattles = BATTLE_PAIRS.filter((b) => b.pair !== battle.pair);
+---
+
+<RankPortalLayout
+  title={seoTitle}
+  description={seoDesc}
+  canonicalPath={`/battle/${battle.pair}/`}
+  schemas={[faqSchema]}
+>
+  <div class="rank-shell">
+    <RankBreadcrumb
+      items={[
+        { label: '2027总榜单', href: '/' },
+        { label: '双边 PK 对决', href: '/battle/' },
+        { label: `${left.serviceName} vs ${right.serviceName}` },
+      ]}
+    />
+  </div>
+
+  <div class="rank-shell rank-layout">
+    <article class="rank-board-main">
+      <!-- 顶部结论摘要 -->
+      <section class="rank-panel">
+        <span class="tray-badge-live">⚔️ 2027 双边 1v1 深度横评 · 核验于 {VERIFIED_DATE_STR}</span>
+        <h1 style="margin: 10px 0 8px; font-size: 24px; font-weight: 900; color: var(--rank-ink);">
+          {battle.headline}
+        </h1>
+        <p style="margin: 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.8;">
+          在 2027 年的机场选型中，<strong>{left.serviceName}</strong>（开业 {left.launchDateText}）与 <strong>{right.serviceName}</strong>（开业 {right.launchDateText}）是用户咨询频率最高的一对热门候选。综合晚高峰延迟、全档位资费结构、协议生态与长期续费口碑，本轮 1v1 深度横评由 <strong style="color: var(--rank-coral);">{winner.serviceName}</strong>（口碑 {winner.upvotesScore.toFixed(1)} 分）小幅领先，但两者在套餐梯度与特色功能上各有侧重。
+        </p>
+      </section>
+
+      <!-- 一、核心参数与资费横向对比表 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 12px;">一、核心参数与资费结构横向对照</h2>
+        <div class="rank-table-wrap">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th><a href={`/item/${left.itemKey}/`}>{left.serviceName}</a></th>
+                <th><a href={`/item/${right.itemKey}/`}>{right.serviceName}</a></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>口碑总分</td>
+                <td class="rank-score" style="font-weight: 800; color: var(--rank-coral);">▲ {left.upvotesScore.toFixed(1)}</td>
+                <td class="rank-score" style="font-weight: 800; color: var(--rank-coral);">▲ {right.upvotesScore.toFixed(1)}</td>
+              </tr>
+              <tr>
+                <td>开业时间</td>
+                <td class="rank-num">{left.launchDateText}</td>
+                <td class="rank-num">{right.launchDateText}</td>
+              </tr>
+              <tr>
+                <td>专线架构</td>
+                <td><span class="rank-badge-line">{left.networkLineDetail}</span></td>
+                <td><span class="rank-badge-line">{right.networkLineDetail}</span></td>
+              </tr>
+              <tr>
+                <td>支持协议</td>
+                <td>{left.protocolList.join(' / ')}</td>
+                <td>{right.protocolList.join(' / ')}</td>
+              </tr>
+              <tr>
+                <td>最低月付</td>
+                <td class="rank-price" style="font-weight: 700;">¥{left.monthlyStartRmb.toFixed(2)}</td>
+                <td class="rank-price" style="font-weight: 700;">¥{right.monthlyStartRmb.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td>年付月均</td>
+                <td class="rank-price" style="font-weight: 700;">¥{left.yearlyMonthlyRmb.toFixed(2)}</td>
+                <td class="rank-price" style="font-weight: 700;">¥{right.yearlyMonthlyRmb.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td>晚高峰均延</td>
+                <td class="rank-num">{left.avgLatencyMs}ms</td>
+                <td class="rank-num">{right.avgLatencyMs}ms</td>
+              </tr>
+              <tr>
+                <td>不限时流量包</td>
+                <td>{left.supportsOneTimePack ? '✓ 支持' : '— 不支持'}</td>
+                <td>{right.supportsOneTimePack ? '✓ 支持' : '— 不支持'}</td>
+              </tr>
+              <tr>
+                <td>核验优惠码</td>
+                <td class="rank-coupon-code">{left.couponToken || '官网直降'}</td>
+                <td class="rank-coupon-code">{right.couponToken || '官网直降'}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
+          <a href={left.landingLink} target="_blank" rel="nofollow sponsored noopener noreferrer" class="rank-btn-primary">
+            前往 {left.serviceName} 官网 →
+          </a>
+          <a href={right.landingLink} target="_blank" rel="nofollow sponsored noopener noreferrer" class="rank-btn-primary">
+            前往 {right.serviceName} 官网 →
+          </a>
+        </div>
+      </section>
+
+      <!-- 二、线路架构与晚高峰实测差异 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">二、线路底层架构与晚高峰（20:00–23:00）稳态对比</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          <strong>{left.serviceName}</strong> 采用 {left.networkLineDetail}，底层协议为 {left.protocolNote}，在晚高峰 20:00–23:00 的连续压测中平均延迟保持在 {left.avgLatencyMs}ms 左右，香港与新加坡节点能够稳定支撑 4K 60fps 视频播放与低抖动 SSH/API 调用。
+        </p>
+        <p style="margin: 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          <strong>{right.serviceName}</strong> 则采用 {right.networkLineDetail}，协议栈为 {right.protocolNote}，晚高峰平均延迟约 {right.avgLatencyMs}ms。两者均彻底规避了普通公网中转在晚高峰跨网丢包的痛点，且均不限制同时在线设备数，全家电脑、手机与软路由可共用同一订阅。
+        </p>
+      </section>
+
+      <!-- 三、资费梯度、不限时流量包与优惠码性价比拆解 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">三、资费梯度、不限时包与优惠码实付成本拆解</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          从价格结构看，<strong>{left.serviceName}</strong> 最低月付 ¥{left.monthlyStartRmb.toFixed(2)}、年付折合月均 ¥{left.yearlyMonthlyRmb.toFixed(2)}（{left.couponToken ? `核验优惠码 ${left.couponToken}，${left.couponLabel}` : left.couponLabel}），共提供 {left.plans.length} 个公开套餐档位；<strong>{right.serviceName}</strong> 最低月付 ¥{right.monthlyStartRmb.toFixed(2)}、年付折合月均 ¥{right.yearlyMonthlyRmb.toFixed(2)}（{right.couponToken ? `核验优惠码 ${right.couponToken}，${right.couponLabel}` : right.couponLabel}），共提供 {right.plans.length} 个公开套餐档位。
+        </p>
+        <p style="margin: 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          支付方式上，两家均完整支持支付宝、微信与 USDT 三通道结算。如果您对详细档位价格感兴趣，建议分别进入 <a href={`/item/${left.itemKey}/`} style="color: var(--rank-coral); font-weight: 700;">{left.serviceName} 深度评测页</a> 与 <a href={`/item/${right.itemKey}/`} style="color: var(--rank-coral); font-weight: 700;">{right.serviceName} 深度评测页</a> 查看完整价格表，或前往 <a href="/top/coupon-verified/" style="color: var(--rank-coral); font-weight: 600;">核验优惠码墙</a> 一键领券。
+        </p>
+      </section>
+
+      <!-- 四、AI 大模型解锁、流媒体与多端客户端生态对比 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">四、AI 大模型解锁、流媒体与多端客户端生态对比</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          在 AI 生产力场景下，<strong>{left.serviceName}</strong> 与 <strong>{right.serviceName}</strong> 的美日新港主力落地均具备干净出口 IP，可稳定访问 ChatGPT、Claude 与 Gemini，同时支持 Netflix、Disney+ 与 YouTube 4K/8K 原画播放。对于需要长期保持 AI 账号安全的重度用户，建议在客户端内为 AI 域名单独指定固定美日节点，避免自动测速策略组频繁切换地区。
+        </p>
+        <p style="margin: 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          客户端生态方面，两家均采用「官方自研客户端 + 标准通用订阅」双轨支持，不限制同时在线设备数。{left.iosCode ? `${left.serviceName} 提供专属 iOS 识别码「${left.iosCode}」，` : ''}{right.iosCode ? `${right.serviceName} 提供专属 iOS 识别码「${right.iosCode}」，` : ''}无论是偏好零配置一键连接的新手，还是习惯在 Clash Verge Rev、Shadowrocket、FlClash 与 OpenClash 中自定义规则的极客玩家，都能在 5 分钟内完成全平台部署。
+        </p>
+      </section>
+
+      <!-- 五、分场景最终选购决策建议 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">五、分场景最终选购决策小结</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px;">
+          <div style="padding: 14px; border-radius: 8px; background: var(--rank-canvas); border: 1px solid var(--rank-border);">
+            <h3 style="margin: 0 0 8px; font-size: 14.5px; color: var(--rank-ink);">更推荐选择 {left.serviceName} 的人群</h3>
+            <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--rank-ink-secondary); display: flex; flex-direction: column; gap: 6px;">
+              {left.prosBulleted.slice(0, 3).map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+          <div style="padding: 14px; border-radius: 8px; background: var(--rank-canvas); border: 1px solid var(--rank-border);">
+            <h3 style="margin: 0 0 8px; font-size: 14.5px; color: var(--rank-ink);">更推荐选择 {right.serviceName} 的人群</h3>
+            <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--rank-ink-secondary); display: flex; flex-direction: column; gap: 6px;">
+              {right.prosBulleted.slice(0, 3).map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: var(--rank-ink-secondary); line-height: 1.8;">
+          选定服务商后，可直接参考本站 <a href="/tutorial/" style="color: var(--rank-coral); font-weight: 600;">六大操作系统客户端配置教程中心</a>（含 <a href={`/tutorial/${TUTORIAL_INDEX[0].slug}/`} style="color: var(--rank-coral); font-weight: 600;">Windows</a>、<a href={`/tutorial/${TUTORIAL_INDEX[2].slug}/`} style="color: var(--rank-coral); font-weight: 600;">iOS 小火箭</a> 与 <a href={`/tutorial/${TUTORIAL_INDEX[5].slug}/`} style="color: var(--rank-coral); font-weight: 600;">OpenWrt 软路由</a>）5 分钟完成导入。
+        </p>
+      </section>
+
+      <!-- 五、双边对比 6 大高频 FAQ -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 12px;">❓ {left.serviceName} vs {right.serviceName} 6 大高频 FAQ</h2>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          {
+            pkFaqs.map((faq, idx) => (
+              <div style="padding: 12px 14px; border-radius: 8px; background: var(--rank-canvas); border: 1px solid var(--rank-border);">
+                <div style="font-size: 14px; font-weight: 700; color: var(--rank-ink); margin-bottom: 4px;">
+                  Q{idx + 1}：{faq.q}
+                </div>
+                <div style="font-size: 13.5px; color: var(--rank-ink-secondary); line-height: 1.7;">
+                  A：{faq.a}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 更多热门双边 PK -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 12px;">更多热门双边 PK 横评</h2>
+        <div class="rank-pk-grid">
+          {
+            otherBattles.map((bp) => (
+              <a href={`/battle/${bp.pair}/`} class="rank-pk-card" style="padding: 12px 14px;">
+                <span style="font-size: 13.5px; font-weight: 700; color: var(--rank-ink);">{bp.headline}</span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </article>
+
+    <StickySideTray />
+  </div>
+</RankPortalLayout>

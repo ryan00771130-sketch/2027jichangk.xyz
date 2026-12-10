@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /go/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /go/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /go/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /go/
+
+Sitemap: https://2027jichangk.xyz/sitemap-index.xml

@@ -1,0 +1,62 @@
+---
+import RankPortalLayout from '@layouts/RankPortalLayout.astro';
+import RankBreadcrumb from '@components/RankBreadcrumb.astro';
+import StickySideTray from '@components/StickySideTray.astro';
+import { RANKING_ENTRIES, VERIFIED_DATE_STR } from '@board/rankings-store';
+---
+
+<RankPortalLayout
+  title="2027 全部 15 家核验机场品牌档案库：IEPL与IPLC专线深度评测汇总 | 机场K站"
+  description="2027机场K站全库15家核验服务商品牌档案聚合页，收录神行加速、大佬云、榴莲云、云界线、闪电鼠、环球梯、极连云、光速云、飞V、灵动云、闪跃、隐形人、梯子云、幕光加速与浪网完整评测、套餐价格表与核验优惠码。"
+  canonicalPath="/item/"
+>
+  <div class="rank-shell">
+    <RankBreadcrumb
+      items={[
+        { label: '2027总榜单', href: '/' },
+        { label: '品牌档案库' },
+      ]}
+    />
+  </div>
+
+  <div class="rank-shell rank-layout">
+    <div class="rank-board-main">
+      <section class="rank-panel">
+        <span class="tray-badge-live rank-num">核验于 {VERIFIED_DATE_STR} · 共收录 {RANKING_ENTRIES.length} 家品牌</span>
+        <h1 style="margin: 10px 0 6px; font-size: 24px; font-weight: 900; color: var(--rank-ink);">
+          2027 核验机场品牌深度评测档案库
+        </h1>
+        <p style="margin: 0; font-size: 14px; color: var(--rank-ink-secondary); line-height: 1.7;">
+          点击任意品牌卡片即可进入 7 大章节深度评测页，查看完整周期/年付/不限时套餐表、晚高峰实测表现与 6 大高频 FAQ。
+        </p>
+      </section>
+
+      <div class="rank-pk-grid">
+        {
+          RANKING_ENTRIES.map((item, idx) => (
+            <a href={`/item/${item.itemKey}/`} class="rank-pk-card">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <strong style="font-size: 16px; color: var(--rank-ink);">
+                  #{String(idx + 1).padStart(2, '0')} {item.serviceName}
+                </strong>
+                <span class="rank-score" style="font-size: 14px; font-weight: 800; color: var(--rank-coral);">
+                  ▲ {item.upvotesScore.toFixed(1)}
+                </span>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <span class="rank-badge-line">{item.networkLine}</span>
+                {item.protocolList.map((p) => <span class="rank-badge-proto">{p}</span>)}
+              </div>
+              <div style="font-size: 13px; color: var(--rank-ink-secondary);">{item.highlightTag}</div>
+              <div class="rank-num" style="font-size: 12.5px; color: var(--rank-ink-muted);">
+                月付 ¥{item.monthlyStartRmb.toFixed(1)} · 年付月均 ¥{item.yearlyMonthlyRmb.toFixed(1)} · {item.deviceLimit}
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <StickySideTray />
+  </div>
+</RankPortalLayout>

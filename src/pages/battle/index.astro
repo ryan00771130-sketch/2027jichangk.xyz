@@ -1,0 +1,76 @@
+---
+import RankPortalLayout from '@layouts/RankPortalLayout.astro';
+import RankBreadcrumb from '@components/RankBreadcrumb.astro';
+import StickySideTray from '@components/StickySideTray.astro';
+import { BATTLE_PAIRS, VERIFIED_DATE_STR, getEntryByKey } from '@board/rankings-store';
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://2027jichangk.xyz';
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2027 热门机场双边 1v1 深度横评 PK 聚合榜',
+  numberOfItems: BATTLE_PAIRS.length,
+  itemListElement: BATTLE_PAIRS.map((bp, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: bp.headline,
+    url: `${siteOrigin}/battle/${bp.pair}/`,
+  })),
+};
+---
+
+<RankPortalLayout
+  title="2027 热门机场双边 1v1 深度横评 PK 中心：IEPL与IPLC专线资费对比 | 机场K站"
+  description="2027年主流机场双边1v1深度横评PK聚合页，涵盖神行加速vs大佬云、神行加速vs榴莲云、云界线vs闪电鼠、环球梯vs光速云、极连云vs闪跃与飞V vs灵动云六大高频对决，从延迟、月付、年付、不限时包与优惠码全面对比。"
+  canonicalPath="/battle/"
+  schemas={[itemListSchema]}
+>
+  <div class="rank-shell">
+    <RankBreadcrumb
+      items={[
+        { label: '2027总榜单', href: '/' },
+        { label: '双边 PK 对决' },
+      ]}
+    />
+  </div>
+
+  <div class="rank-shell rank-layout">
+    <div class="rank-board-main">
+      <section class="rank-panel">
+        <span class="tray-badge-live rank-num">核验于 {VERIFIED_DATE_STR} · 共 {BATTLE_PAIRS.length} 组高频横评</span>
+        <h1 style="margin: 10px 0 6px; font-size: 24px; font-weight: 900; color: var(--rank-ink);">
+          ⚔️ 2027 热门机场双边 1v1 深度横评 PK 中心
+        </h1>
+        <p style="margin: 0; font-size: 14px; color: var(--rank-ink-secondary); line-height: 1.7;">
+          纠结两家候选机场怎么选？点击下方任意一组 1v1 深度横评，直接对照晚高峰延迟、月付/年付月均、不限时流量包与核验优惠码。
+        </p>
+      </section>
+
+      <div class="rank-pk-grid">
+        {
+          BATTLE_PAIRS.map((bp) => {
+            const left = getEntryByKey(bp.leftKey);
+            const right = getEntryByKey(bp.rightKey);
+            return (
+              <a href={`/battle/${bp.pair}/`} class="rank-pk-card">
+                <div class="rank-pk-vs">
+                  <span>{left?.serviceName}</span>
+                  <span>VS</span>
+                  <span>{right?.serviceName}</span>
+                </div>
+                <div style="font-size: 14.5px; font-weight: 800; color: var(--rank-ink);">
+                  {bp.headline}
+                </div>
+                <div class="rank-num" style="font-size: 12.5px; color: var(--rank-ink-muted);">
+                  月付 ¥{left?.monthlyStartRmb.toFixed(1)} vs ¥{right?.monthlyStartRmb.toFixed(1)} · 口碑 {left?.upvotesScore} vs {right?.upvotesScore}
+                </div>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <StickySideTray />
+  </div>
+</RankPortalLayout>

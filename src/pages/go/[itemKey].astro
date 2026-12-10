@@ -1,0 +1,59 @@
+---
+import { RANKING_ENTRIES } from '@board/rankings-store';
+
+export function getStaticPaths() {
+  const realUrls: Record<string, string> = {
+    'shenxing-jiasu': 'https://wuhan01.shenxingaff.com/#/?code=WUQMrgI8',
+    'dalaoyun': 'https://fugui0077.dalaoyunaff.com/#/?code=Wpfk4XD5',
+    'liulianyun': 'https://zyrrz.liulianyunaff.com/#/?code=Y6A1M1MN',
+    'yunjiexian': 'https://fugui0077.yunjiexianaff.com/#/?code=FVkiFyAx',
+    'shandianshu': 'https://fugui0077.shandianshuaff.com/#/?code=KSByEAn9',
+    'huanqiuti': 'https://fugui0077.huanqiutiaff.com/#/?code=rJyQn4xG',
+    'jilianyun': 'https://haozevpn.jlyvipaff.com/#/?code=hoh0D6cM',
+    'guangsuyun': 'https://j98j.gsyvipaff.com/#/?code=9506F5Sq',
+    'feiv': 'https://cola.flyvaff.com/#/register/?code=gxmUajhy',
+    'lingdongyun': 'https://fugui.lingdongaff.com/#/?code=lyfEXnqR',
+    'shanyue': 'https://fugui0077.flashleapaff.com/#/?code=BrzXbgLG',
+    'yinxingren': 'https://lw.invisibleaff.com/#/?code=q3MyIwlR',
+    'tiziyun': 'https://hz.ladderaff.com/#/?code=oPXkik7l',
+    'muguang': 'https://njn.twilightaff.com/#/?code=2bnmMa6o',
+    'langwang': 'https://sa.wavenetaff.com/#/?code=S0kSlULT',
+  };
+
+  return RANKING_ENTRIES.map((entry) => ({
+    params: { itemKey: entry.itemKey },
+    props: {
+      serviceName: entry.serviceName,
+      targetUrl: realUrls[entry.itemKey] || '/',
+    },
+  }));
+}
+
+interface Props {
+  serviceName: string;
+  targetUrl: string;
+}
+
+const { serviceName, targetUrl } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="refresh" content={`0;url=${targetUrl}`} />
+    <title>正在前往 {serviceName} 官网...</title>
+  </head>
+  <body style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f9fafb; color: #0f172a;">
+    <div style="text-align: center; padding: 24px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;">
+      <p style="margin: 0 0 12px; font-weight: 700;">正在安全跳转至 {serviceName} 官方注册通道…</p>
+      <a href={targetUrl} rel="nofollow sponsored noopener noreferrer" style="color: #e11d48; font-weight: 700;">
+        若未自动跳转，请点击此处直达 →
+      </a>
+    </div>
+    <script is:inline define:vars={{ targetUrl }}>
+      window.location.replace(targetUrl);
+    </script>
+  </body>
+</html>

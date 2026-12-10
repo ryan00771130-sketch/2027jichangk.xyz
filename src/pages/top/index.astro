@@ -1,0 +1,56 @@
+---
+import RankPortalLayout from '@layouts/RankPortalLayout.astro';
+import RankBreadcrumb from '@components/RankBreadcrumb.astro';
+import StickySideTray from '@components/StickySideTray.astro';
+import { TOP_CATEGORIES, VERIFIED_DATE_STR, filterEntriesByCategory } from '@board/rankings-store';
+---
+
+<RankPortalLayout
+  title="2027 14大细分专项机场排行榜聚合导航：百元年付、IEPL专线与不限时包 | 机场K站"
+  description="2027机场K站14大细分专项排行榜聚合中心，涵盖综合口碑榜、百元内年付榜、20元内主力榜、IEPL物理专线榜、不限时流量包榜、VLESS与Trojan原生协议榜、AI大模型解锁榜与核验优惠码墙，助您按场景精准选型。"
+  canonicalPath="/top/"
+>
+  <div class="rank-shell">
+    <RankBreadcrumb
+      items={[
+        { label: '2027总榜单', href: '/' },
+        { label: '细分专项榜' },
+      ]}
+    />
+  </div>
+
+  <div class="rank-shell rank-layout">
+    <div class="rank-board-main">
+      <section class="rank-panel">
+        <span class="tray-badge-live rank-num">核验于 {VERIFIED_DATE_STR} · 共 {TOP_CATEGORIES.length} 大专项榜单</span>
+        <h1 style="margin: 10px 0 6px; font-size: 24px; font-weight: 900; color: var(--rank-ink);">
+          📊 2027 14 大细分专项排行榜聚合导航
+        </h1>
+        <p style="margin: 0; font-size: 14px; color: var(--rank-ink-secondary); line-height: 1.7;">
+          按预算上限、专线架构、传输协议、不限时流量包与 AI 解锁场景精细分类，一键直达对应实时口碑榜。
+        </p>
+      </section>
+
+      <div class="rank-pk-grid">
+        {
+          TOP_CATEGORIES.map((cat) => {
+            const count = filterEntriesByCategory(cat.filterKey).length;
+            return (
+              <a href={`/top/${cat.slug}/`} class="rank-pk-card">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                  <strong style="font-size: 15px; color: var(--rank-ink);">{cat.shortLabel}</strong>
+                  <span class="tray-badge-live rank-num">{count} 家</span>
+                </div>
+                <div style="font-size: 13px; color: var(--rank-ink-secondary); line-height: 1.6;">
+                  {cat.description}
+                </div>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <StickySideTray />
+  </div>
+</RankPortalLayout>

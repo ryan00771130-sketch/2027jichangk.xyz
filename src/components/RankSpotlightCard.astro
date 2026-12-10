@@ -1,0 +1,48 @@
+---
+import { getEntryByKey } from '@board/rankings-store';
+
+interface Props {
+  itemKey: string;
+  note?: string;
+}
+
+const { itemKey, note } = Astro.props;
+const entry = getEntryByKey(itemKey);
+---
+
+{
+  entry && (
+    <div class="rank-spotlight">
+      <div style="display: flex; flex-direction: column; gap: 4px; max-width: 480px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span class="rank-badge-line">{entry.networkLine} 实测推荐</span>
+          <strong style="font-size: 15px; color: var(--rank-ink);">{entry.serviceName}</strong>
+          <span class="rank-score" style="font-size: 13px; font-weight: 800; color: var(--rank-coral);">
+            口碑 {entry.upvotesScore}
+          </span>
+        </div>
+        <div style="font-size: 13px; color: var(--rank-ink-secondary);">
+          {note || entry.highlightTag} · 月付 <strong class="rank-num">¥{entry.monthlyStartRmb.toFixed(1)}</strong> · 每GB <strong class="rank-num">¥{entry.gbUnitPrice.toFixed(3)}</strong>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        {entry.couponToken && (
+          <button
+            type="button"
+            class="rank-coupon-box"
+            data-copy-coupon={entry.couponToken}
+            data-copy-brand={entry.serviceName}
+          >
+            <span class="rank-coupon-code">{entry.couponToken}</span>
+            <span>复制</span>
+          </button>
+        )}
+        <a href={`/item/${entry.itemKey}/`} class="rank-btn-ghost">查看评测</a>
+        <a href={entry.landingLink} target="_blank" rel="nofollow noopener noreferrer" class="rank-btn-primary">
+          前往官网 →
+        </a>
+      </div>
+    </div>
+  )
+}

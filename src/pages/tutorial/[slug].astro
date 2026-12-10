@@ -1,0 +1,102 @@
+---
+import { getCollection, render } from 'astro:content';
+import RankPortalLayout from '@layouts/RankPortalLayout.astro';
+import RankBreadcrumb from '@components/RankBreadcrumb.astro';
+import StickySideTray from '@components/StickySideTray.astro';
+import { TUTORIAL_INDEX } from '@board/rankings-store';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('tutorials');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const seoTitle = `${entry.data.category} 2027 实操指南：客户端下载、订阅导入与晚高峰排障 | 机场K站`;
+const seoDesc = `${entry.data.summary}本篇2027实操指南含官方安全下载链接、六大核心配置步骤、AI防降智分流规则、晚高峰延迟排障清单与6大高频FAQ，助您5分钟零失误上手。`;
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://2027jichangk.xyz';
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: entry.data.title,
+  description: seoDesc,
+  dateModified: entry.data.updatedAt,
+  author: { '@type': 'Organization', name: '2027 机场K站评测与排障组' },
+  mainEntityOfPage: `${siteOrigin}/tutorial/${entry.id}/`,
+};
+
+const otherTutorials = TUTORIAL_INDEX.filter((t) => t.slug !== entry.id);
+---
+
+<RankPortalLayout
+  title={seoTitle}
+  description={seoDesc}
+  canonicalPath={`/tutorial/${entry.id}/`}
+  schemas={[articleSchema]}
+>
+  <div class="rank-shell">
+    <RankBreadcrumb
+      items={[
+        { label: '2027总榜单', href: '/' },
+        { label: '六大系统配置教程', href: '/tutorial/' },
+        { label: entry.data.title },
+      ]}
+    />
+  </div>
+
+  <div class="rank-shell rank-layout">
+    <article class="rank-board-main">
+      <div class="rank-panel">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+          <span class="rank-badge-line">{entry.data.category}</span>
+          <span class="rank-num" style="font-size: 12px; color: var(--rank-ink-muted);">
+            核验更新于 {entry.data.updatedAt}
+          </span>
+        </div>
+        <h1 style="margin: 0 0 8px; font-size: 24px; font-weight: 900; color: var(--rank-ink); line-height: 1.35;">
+          {entry.data.title}
+        </h1>
+        <p style="margin: 0 0 20px; font-size: 14px; color: var(--rank-ink-secondary); line-height: 1.75;">
+          {entry.data.summary}
+        </p>
+
+        <div style="font-size: 15px; line-height: 1.85; color: var(--rank-ink-secondary);">
+          <Content />
+        </div>
+      </div>
+
+      <!-- 通用进阶排障与主备容灾深度补充 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">进阶排障：DNS 防泄漏、MTU 调优与主备双机场容灾建议</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          在完成基础客户端导入后，若希望在 2027 年晚高峰（20:00–23:00）获得更极致的网页首屏响应与 AI 接口稳定性，建议重点核查三项进阶参数：第一，在客户端 DNS 设置中启用 <code>fake-ip</code> 模式并配置国内外分流上游（国内直连走 <code>223.5.5.5</code> / <code>119.29.29.29</code>，海外解析走 DoH/DoT 加密通道），彻底消除本地宽带 DNS 污染与解析绕路；第二，若在移动 5G 或校园网环境下出现大文件上传中断，可尝试将虚拟网卡 MTU 适当微调至 <code>1400</code> 或切换至 VLESS / Trojan 协议节点；第三，开启订阅自动更新（建议每 24 小时同步一次），确保机场维护入口 IP 后本地客户端能够自动拉取最新可用节点。
+        </p>
+        <p style="margin: 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          对于远程办公、开发者与重度 AI 用户，强烈建议采用「<strong>主力月付/年付 + 第二家不限时流量包</strong>」的双机场容灾架构：主力线路优先从 <a href="/top/iepl-dedicated/" style="color: var(--rank-coral); font-weight: 600;">IEPL 物理专线榜</a> 或 <a href="/item/shenxing-jiasu/" style="color: var(--rank-coral); font-weight: 600;">神行加速</a>、<a href="/item/dalaoyun/" style="color: var(--rank-coral); font-weight: 600;">大佬云</a> 中挑选，备用线路则从 <a href="/top/one-time-pack/" style="color: var(--rank-coral); font-weight: 600;">不限时流量包榜</a> 中选购一份永不过期的小包，下单前别忘了在 <a href="/top/coupon-verified/" style="color: var(--rank-coral); font-weight: 600;">核验优惠码墙</a> 领券立省。
+        </p>
+      </section>
+
+      <!-- 站内教程互链矩阵 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 12px;">📚 其他主流操作系统配置教程</h2>
+        <div class="rank-pk-grid">
+          {
+            otherTutorials.map((tut) => (
+              <a href={`/tutorial/${tut.slug}/`} class="rank-pk-card" style="padding: 12px 14px;">
+                <span class="rank-badge-proto" style="width: fit-content;">{tut.osName}</span>
+                <span style="font-size: 13.5px; font-weight: 700; color: var(--rank-ink);">{tut.title}</span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </article>
+
+    <StickySideTray />
+  </div>
+</RankPortalLayout>

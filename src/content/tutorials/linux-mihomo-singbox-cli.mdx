@@ -1,0 +1,71 @@
+---
+title: "Linux 2027 代理配置教程：Ubuntu / Debian 桌面端与服务器 Mihomo / Sing-box 部署"
+category: "Linux 教程"
+summary: "讲解 Linux AppImage 客户端、systemd 守护进程、环境变量代理与 Docker 拉取镜像加速排障。"
+updatedAt: "2027-01-15"
+featuredItemKey: "jilianyun"
+---
+import RankSpotlightCard from '@components/RankSpotlightCard.astro';
+
+## 一、Linux 桌面端与无头服务器官方下载链接
+
+在 Ubuntu、Debian、Fedora 与 Arch Linux 环境下，您可以根据是否有图形界面选择对应的开源工具：
+
+- **桌面端首选（Clash Verge Rev Linux）**：https://github.com/clash-verge-rev/clash-verge-rev/releases （支持 `.deb`、`.rpm` 与 `.AppImage` 安装包）
+- **服务器/无头终端首选（Mihomo 内核）**：https://github.com/MetaCubeX/mihomo/releases （选择 `mihomo-linux-amd64` 或 `arm64`）
+- **新一代全能内核（Sing-box）**：https://github.com/SagerNet/sing-box/releases
+
+开发者在 Linux 下高频拉取 GitHub、Docker Hub、PyPI 与 HuggingFace 大模型权重，对专线带宽与丢包率要求极高，推荐搭配全 IPLC 2.5Gbps 高带宽专线 [极连云](/item/jilianyun/) 或 [神行加速](/item/shenxing-jiasu/)。
+
+<RankSpotlightCard itemKey="jilianyun" note="全 IPLC 物理专线，峰值 2.5Gbps 高带宽，全节点 x1 倍率不限设备" />
+
+## 二、Ubuntu / Debian 桌面端一键安装与订阅导入
+
+1. 从官方 GitHub 下载最新的 `Clash.Verge_x.x.x_amd64.deb` 安装包。
+2. 在终端执行安装命令：`sudo apt install ./Clash.Verge_*_amd64.deb`（自动补齐依赖库）。
+3. 启动 Clash Verge Rev，在「订阅」页粘贴从 [极连云](/item/jilianyun/)、[光速云](/item/guangsuyun/) 或 [飞V](/item/feiv/) 获取的 Clash 订阅链接，开启「系统代理」或安装服务后开启「TUN 模式」即可。
+
+## 三、无头服务器（CLI）使用 Mihomo + Systemd 后台守护
+
+在没有图形界面的 Ubuntu/Debian 服务器上，可以通过 4 条命令快速部署常驻代理：
+1. 下载解压 `mihomo-linux-amd64` 二进制文件并移动至 `/usr/local/bin/mihomo`，赋予可执行权限 `chmod +x /usr/local/bin/mihomo`。
+2. 创建配置目录 `mkdir -p /etc/mihomo`，使用 `curl -L -o /etc/mihomo/config.yaml "您的订阅链接"` 拉取配置文件。
+3. 新建 `/etc/systemd/system/mihomo.service` 守护单元，设置 `ExecStart=/usr/local/bin/mihomo -d /etc/mihomo` 与 `Restart=always`。
+4. 执行 `sudo systemctl enable --now mihomo`，即可在后台稳定监听本地 `7890`（或配置文件指定端口），并可通过 `metacubexd` Web 面板远程切换节点。
+
+## 四、Shell、Git、APT 与 Docker 镜像拉取代理配置
+
+服务器开启本地代理端口后，需为常用开发工具指定代理：
+- **终端环境变量**：在 `~/.bashrc` 或 `~/.zshrc` 中添加 `export http_proxy=http://127.0.0.1:7890 https_proxy=http://127.0.0.1:7890 all_proxy=socks5://127.0.0.1:7890`。
+- **Docker Daemon 拉取镜像加速**：创建 `/etc/systemd/system/docker.service.d/http-proxy.conf`，写入 `[Service]` 与 `Environment="HTTP_PROXY=http://127.0.0.1:7890" "HTTPS_PROXY=http://127.0.0.1:7890" "NO_PROXY=localhost,127.0.0.1"`，然后执行 `sudo systemctl daemon-reload && sudo systemctl restart docker`。
+- 配置完成后，拉取海外大型镜像与 HuggingFace 模型将直接跑满 IPLC/IEPL 专线带宽。
+
+## 五、Linux 端 DNS 泄漏与权限排障清单
+
+1. **TUN 模式无法启动**：检查内核是否加载了 `tun` 模块（执行 `ls /dev/net/tun`），并确保进程具备 `CAP_NET_ADMIN` 权限。
+2. **APT 更新不走环境变量**：`sudo` 默认会重置环境变量，请使用 `sudo -E apt update` 或在 `/etc/apt/apt.conf.d/proxy.conf` 中单独配置代理。
+3. **晚高峰大流量下载**：若需每月 TB 级流量，可参考 [2027 IPLC 纯专线榜](/top/iplc-premium/) 与 [BGP 多线大流量榜](/top/bgp-high-value/)。
+
+## 六、跨平台开发协同教程
+
+如果您同时维护家庭软路由与个人电脑，推荐继续阅读：[OpenWrt 软路由透明代理教程](/tutorial/openwrt-openclash-router/)、[Windows 配置教程](/tutorial/windows-clash-verge-rev/) 与 [macOS 配置教程](/tutorial/macos-clash-verge-singbox/)。
+
+## 七、Linux 代理配置 6 大高频 FAQ
+
+**Q1：`curl` 拉取机场订阅链接时返回空文件或 403 怎么办？**
+A：部分机场后端会校验 User-Agent，请在 curl 命令中加上 `-A "clash.meta"` 参数，例如 `curl -L -A "clash.meta" -o config.yaml "订阅地址"`。
+
+**Q2：AppImage 文件双击打不开如何解决？**
+A：Ubuntu 22.04/24.04 默认未安装 FUSE2 库，执行 `sudo apt install libfuse2` 并赋予文件执行权限 `chmod +x *.AppImage` 即可运行。
+
+**Q3：为什么配置了 `http_proxy` 后 `ping google.com` 依然不通？**
+A：`ping` 使用的是 ICMP 协议，而 HTTP/SOCKS 代理仅转发 TCP/UDP 流量。测试代理是否通畅请使用 `curl -I https://www.google.com`。
+
+**Q4：如何在 Linux 服务器上定时自动更新机场订阅？**
+A：在 `crontab -e` 中添加每日凌晨 4 点执行的脚本，先用 `curl` 下载至临时文件校验非空后再覆盖 `/etc/mihomo/config.yaml` 并执行 `systemctl reload mihomo`。
+
+**Q5：Docker 容器内部如何访问宿主机的代理端口？**
+A：在 Mihomo 配置中将 `allow-lan: true` 打开，容器内将代理地址指向宿主机网桥 IP（通常为 `172.17.0.1:7890`）即可。
+
+**Q6：国内云服务器能用机场订阅吗？**
+A：仅建议在本地物理机、开发机或家庭局域网内使用；公网云主机部署代理时请严格限制仅监听 `127.0.0.1`，切勿将代理端口暴露到公网。

@@ -1,0 +1,29 @@
+# 2027 机场K站（2027jichangk.xyz）
+
+> 2027 机场推荐实时口碑排行榜与 IEPL / IPLC / BGP 专线评测导航门户。全站收录 15 家经过核验的跨境网络加速服务商，提供实时资费对比、百元内年付特惠、不限时流量包、核验优惠码及六大主流操作系统客户端配置教程。
+
+## 核心榜单与导航
+- [2027 机场推荐实时口碑总榜](https://2027jichangk.xyz/): 15 家核验服务商按口碑、月付、年付月均与每 GB 单价动态排序
+- [百元内年付高性价比榜](https://2027jichangk.xyz/top/annual-under-100/): ¥89–¥99/年（60GB–70GB/月刷新）长周期省钱方案
+- [IEPL 物理内网专线实测榜](https://2027jichangk.xyz/top/iepl-dedicated/): 晚高峰低延迟零丢包专线合集
+- [不限时一次性流量包榜](https://2027jichangk.xyz/top/one-time-pack/): 30GB–1TB 永不过期备用流量包汇总
+- [AI 大模型解锁专线榜](https://2027jichangk.xyz/top/ai-llm-unlock/): ChatGPT、Claude、Gemini 原生干净出口推荐
+- [核验优惠码专场墙](https://2027jichangk.xyz/top/coupon-verified/): 6 折至 8 折实测有效优惠码一键复制
+
+## 头部核验服务商深度评测（Top 8）
+- [神行加速评测](https://2027jichangk.xyz/item/shenxing-jiasu/): IEPL 专线 + VLESS，¥96/年特惠与 ¥19.88 起月付，8折券 sx0077
+- [大佬云评测](https://2027jichangk.xyz/item/dalaoyun/): IEPL 专线 + VLESS，¥96/年活动包与 200G/500G 不限时随心包，8折券 dly88
+- [榴莲云评测](https://2027jichangk.xyz/item/liulianyun/): IEPL 专线，金枕 ¥96/年特惠与最高 800GB 月付，8折券 ll88
+- [云界线评测](https://2027jichangk.xyz/item/yunjiexian/): IEPL 专线 + VLESS，50G 起四档不限时流量包，8折券 yjx888
+- [闪电鼠评测](https://2027jichangk.xyz/item/shandianshu/): IEPL 专线 + VLESS/SS，¥96/年与 200G/500G 独享不限时，8折券 sd88
+- [环球梯评测](https://2027jichangk.xyz/item/huanqiuti/): IEPL 专线，¥39 永久备用包至 1.2TB 极客版，8折券 HQ66
+- [极连云评测](https://2027jichangk.xyz/item/jilianyun/): 全 IPLC 2.5Gbps 纯专线，Trojan/SS，全节点 1x 倍率
+- [光速云评测](https://2027jichangk.xyz/item/guangsuyun/): IEPL 企业专线，¥147/247GB 斯诺克永久包与 ¥99/年轻量版
+
+## 六大主流操作系统客户端配置教程
+- [Windows Clash Verge Rev 教程](https://2027jichangk.xyz/tutorial/windows-clash-verge-rev/)
+- [macOS Clash Verge Rev 与终端代理教程](https://2027jichangk.xyz/tutorial/macos-clash-verge-singbox/)
+- [iOS 小火箭 Shadowrocket 与 AI 分流教程](https://2027jichangk.xyz/tutorial/ios-shadowrocket-setup/)
+- [Android FlClash / Clash Meta 教程](https://2027jichangk.xyz/tutorial/android-clash-meta-flclash/)
+- [Linux Mihomo / Sing-box 终端与 Docker 教程](https://2027jichangk.xyz/tutorial/linux-mihomo-singbox-cli/)
+- [OpenWrt 软路由 OpenClash 透明代理教程](https://2027jichangk.xyz/tutorial/openwrt-openclash-router/)

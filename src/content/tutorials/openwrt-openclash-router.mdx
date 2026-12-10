@@ -1,0 +1,68 @@
+---
+title: "OpenWrt 软路由 2027 配置教程：OpenClash 安装、Fake-IP 分流与全家设备透明代理"
+category: "OpenWrt 软路由"
+summary: "完整解析 OpenWrt 固件安装 OpenClash、DNS 防泄漏、主备双机场故障转移与晚高峰稳态优化。"
+updatedAt: "2027-01-15"
+featuredItemKey: "guangsuyun"
+---
+import RankSpotlightCard from '@components/RankSpotlightCard.astro';
+
+## 一、OpenWrt 软路由透明代理优势与官方开源下载链接
+
+在家庭或小型工作室环境中，通过 OpenWrt 软路由（如 X86 工控机、NanoPi R4S/R5S/R6S 或高配 ARM 路由器）部署透明代理，可以让电视盒子（Apple TV / Nvidia Shield）、PS5/Switch 游戏主机、智能音箱以及全家手机电脑**无需逐台安装客户端**即可享受无缝分流体验。以下为 2027 年最主流的官方开源项目地址：
+
+- **OpenClash 官方 GitHub 仓库**：https://github.com/vernesong/OpenClash/releases （生态最成熟，原生集成 Mihomo 内核）
+- **Nikki（新一代 Mihomo 透明代理插件）**：https://github.com/nikkinikki-org/OpenWrt-nikki/releases （极简轻量、原生支持最新 nftables）
+- **OpenWrt 官方固件下载**：https://downloads.openwrt.org/
+
+软路由长期 7×24 小时在线，建议搭配全节点 1x 倍率且支持大流量/永久备用包的专线机场，例如 [光速云](/item/guangsuyun/)、[神行加速](/item/shenxing-jiasu/) 或 [闪跃](/item/shanyue/)。
+
+<RankSpotlightCard itemKey="guangsuyun" note="IEPL 企业级内网专线，全节点 x1 倍率，支持 ¥147/247GB 永久包与大流量月付" />
+
+## 二、OpenClash 安装与 Mihomo 内核补全
+
+1. 登录 OpenWrt LuCI 后台，进入「系统」→「软件包」，确保已安装 `dnsmasq-full`、`curl`、`ca-bundle`、`ip-full` 与 `kmod-tun`（Firewall4 环境需 `kmod-nft-tproxy`）。
+2. 上传并安装从官方 GitHub 下载的 `luci-app-openclash_xxx_all.ipk`。
+3. 进入「服务」→「OpenClash」→「插件设置」→「版本更新」，点击「一键检查更新」下载最新的 **Meta（Mihomo）内核**，确认状态栏显示内核已就绪。
+
+## 三、订阅托管导入与 Fake-IP 极速分流模式配置
+
+1. 进入 OpenClash →「配置订阅」→ 点击「添加」，粘贴从 [光速云](/item/guangsuyun/)、[大佬云](/item/dalaoyun/) 或 [极连云](/item/jilianyun/) 获取的 Clash 订阅链接，勾选「自动更新」并保存。
+2. 切换到「插件设置」→「模式设置」，运行模式推荐选择 **Fake-IP（增强）模式**。相比 Redir-Host 模式，Fake-IP 能够将本地 DNS 解析延迟降至 1ms 以内，大幅提升网页首屏打开速度与电视盒子加载流畅度。
+3. 在「DNS 设置」中勾选「自定义上游 DNS 服务器」，国内上游配置阿里云 `223.5.5.5` / 腾讯 `119.29.29.29`，海外解析交由远程节点处理，彻底杜绝 DNS 污染与泄漏。
+
+## 四、主备双机场「故障转移」高可用架构
+
+家庭软路由一旦单家机场入口临时维护，全屋海外访问都会中断。利用 OpenClash 的策略组覆写功能，可以轻松实现「主力月付 + 备用不限时」毫秒级故障转移：
+- 在「配置订阅」中同时维护主力机场（如 [神行加速](/item/shenxing-jiasu/)）与不限时备用包（如 [光速云 147 永久包](/item/guangsuyun/) 或 [云界线 50G 永久包](/item/yunjiexian/)，详见 [不限时流量包专项榜](/top/one-time-pack/)）。
+- 当主力线路出现异常时，通过 Yacd/MetaCubeXD 面板 1 秒切换至备用订阅，全屋设备零感知恢复。
+
+## 五、软路由晚高峰排障与硬件性能调优
+
+1. **PS5 / Switch 游戏联机 NAT 类型优化**：确保在 OpenClash 中开启「UDP 流量转发」，并选择支持 Full-Cone UDP 的低延迟日港节点。
+2. **CPU 占用过高排查**：百兆以上宽带跑满加密流量时，低端单核 MT7621 路由器容易成为瓶颈，建议使用 X86 或 ARM64（如 R4S/R5S）设备以轻松跑满 500M–1000M 专线带宽。
+3. **局域网设备精准绕过**：在「访问控制」中可将 NAS 下载机（PT/BT 下载）加入「不走代理的局域网 IP 列表」，防止大文件下载瞬间耗尽机场流量。
+
+## 六、全端协同与延伸教程
+
+外出离开家庭 Wi-Fi 时，您的手机与笔记本依然需要独立客户端。推荐配套阅读：[Windows 教程](/tutorial/windows-clash-verge-rev/)、[macOS 教程](/tutorial/macos-clash-verge-singbox/)、[iOS 小火箭教程](/tutorial/ios-shadowrocket-setup/) 与 [Android 教程](/tutorial/android-clash-meta-flclash/)。
+
+## 七、OpenWrt 软路由配置 6 大高频 FAQ
+
+**Q1：安装 OpenClash 提示 `dnsmasq` 冲突怎么办？**
+A：OpenWrt 默认自带精简版 `dnsmasq`，请先在终端执行 `opkg remove dnsmasq && opkg install dnsmasq-full` 替换为完整版后再安装 OpenClash。
+
+**Q2：开启 Fake-IP 模式后，部分国内银行 App 或公司内网 VPN 异常怎么办？**
+A：在 OpenClash「覆写设置」→「Fake-IP-Filter」中添加对应公司内网域名，或将办公电脑 IP 临时加入绕过列表。
+
+**Q3：旁路由（单臂路由）模式和主路由模式哪个更稳？**
+A：新手建议先用旁路由模式测试（仅将需要代理的设备网关指向软路由 IP），即使配置失误也不会导致全家断网；熟悉后再切换为主路由统一接管。
+
+**Q4：OpenClash 启动后一直卡在「正在启动」或内核报错怎么排查？**
+A：进入「运行日志」查看具体报错行，90% 的原因是订阅配置文件中包含旧版内核不支持的 VLESS/Hysteria2 字段，在「版本更新」中切换为最新 Meta 内核即可解决。
+
+**Q5：为什么 Apple TV 看 Netflix 提示「检测到使用代理」？**
+A：请检查 Netflix 策略组是否选中了支持原生解锁的节点（如香港/新加坡/日本原生节点），避免使用被流媒体标记的普通机房 IP。
+
+**Q6：软路由长期运行需要定期重启吗？**
+A：不需要频繁重启，只需在 OpenClash 中设置每周自动更新一次 GeoIP / GeoSite 规则库，并保持订阅 24 小时自动同步即可长期稳定运行。

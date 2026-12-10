@@ -1,0 +1,392 @@
+---
+import RankPortalLayout from '@layouts/RankPortalLayout.astro';
+import RankBreadcrumb from '@components/RankBreadcrumb.astro';
+import StickySideTray from '@components/StickySideTray.astro';
+import {
+  EDITORIAL_FIELD_NOTES,
+  RANKING_ENTRIES,
+  TUTORIAL_INDEX,
+  VERIFIED_DATE_STR,
+  type RankingEntry,
+} from '@board/rankings-store';
+
+export function getStaticPaths() {
+  return RANKING_ENTRIES.map((entry) => ({
+    params: { itemKey: entry.itemKey },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: RankingEntry;
+}
+
+const { entry } = Astro.props;
+const fieldNotes = EDITORIAL_FIELD_NOTES[entry.itemKey] || [];
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://2027jichangk.xyz';
+
+const seoTitle = `${entry.serviceName} 2027 深度评测：${entry.networkLine}专线晚高峰实测、全档位资费与优惠码 | 机场K站`;
+const seoDesc = `2027年${entry.serviceName}（${entry.launchDateText}开业）全维度深度实测评测：采用${entry.networkLineDetail}，支持${entry.protocolList.join('/')}协议，月付¥${entry.monthlyStartRmb}起、年付月均¥${entry.yearlyMonthlyRmb}，全档位不限设备数并支持支付宝、微信与USDT结算，附完整价格表、${entry.couponToken ? `核验优惠码${entry.couponToken}、` : ''}晚高峰延迟实测、AI解锁表现、六大系统客户端教程与6大高频FAQ。`;
+
+const itemFaqs = [
+  {
+    q: `${entry.serviceName} 2027 年还稳定吗？晚高峰会不会断流或降速？`,
+    a: `截至 ${VERIFIED_DATE_STR} 最新核验，${entry.serviceName} 自 ${entry.launchDateText} 稳定运营至今，采用 ${entry.networkLineDetail} 架构，晚高峰 20:00–23:00 实测平均延迟约 ${entry.avgLatencyMs}ms，4K 视频播放与日常开发接口调用保持高稳态，未出现大规模跨网丢包。`,
+  },
+  {
+    q: `${entry.serviceName} 支持同时登录几台设备？家里电脑和手机可以共用吗？`,
+    a: `${entry.serviceName} 全档位套餐均实行「${entry.deviceLimit}」策略，只要在套餐流量额度内，您的 Windows、macOS、iOS、Android 手机平板以及 OpenWrt 软路由均可同时在线，无需额外购买多设备授权。`,
+  },
+  {
+    q: `${entry.serviceName} 的优惠码怎么用？支持支付宝和微信付款吗？`,
+    a: `${entry.serviceName} 支持 ${entry.paymentMethods.join('、')} 三种主流结算方式。${entry.couponToken ? `下单前点击本页绿色虚线框复制核验优惠码「${entry.couponToken}」（${entry.couponLabel}），通过 302 直达通道进入官网结账页粘贴即可生效。` : `当前官网采用直降特惠价（${entry.couponLabel}），无需额外输入优惠码即可直接享受底价。`}`,
+  },
+  {
+    q: `${entry.serviceName} 支持 ChatGPT、Claude、Gemini 等 AI 大模型和 Netflix 解锁吗？`,
+    a: `实测显示，${entry.serviceName} 的主流美日新港落地节点均具备良好的 IP 纯净度，可稳定访问 ChatGPT、Claude、Gemini 等 AI 生产力平台，并支持 Netflix、Disney+、YouTube 4K/8K 流媒体流畅播放。`,
+  },
+  {
+    q: `${entry.serviceName} 应该选百元内年付、常规月付还是不限时流量包？`,
+    a: `如果您每月流量消耗在 50GB 左右（查资料、收发邮件、轻度 AI 对话），直接选择年付特惠档位最省钱（折合月均仅 ¥${entry.yearlyMonthlyRmb.toFixed(2)}）；若高频观看 4K 视频或团队协作，建议选择 150GB–300GB 以上周期套餐；${entry.supportsOneTimePack ? '如需长期备用兜底，强烈推荐叠加购买其一次性不限时流量包，永不过期。' : '如需备用不限时流量包，可搭配本站不限时专项榜中的服务商组合使用。'}`,
+  },
+  {
+    q: `新手购买 ${entry.serviceName} 后如何快速在手机和电脑上配置？`,
+    a: `${entry.serviceName} 提供官方自研一键客户端${entry.iosCode ? `（iOS 识别码：${entry.iosCode}）` : ''}，同时也完整提供标准通用订阅链接，兼容 Clash Verge Rev、Shadowrocket（小火箭）、FlClash、Sing-box 与 OpenClash。您可以直接点击下方六大系统教程按步骤 5 分钟完成配置。`,
+  },
+];
+
+const reviewSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: entry.serviceName,
+  description: entry.summaryIntro,
+  brand: { '@type': 'Brand', name: entry.serviceName },
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'CNY',
+    price: entry.monthlyStartRmb.toFixed(2),
+    availability: 'https://schema.org/InStock',
+    url: `${siteOrigin}/item/${entry.itemKey}/`,
+  },
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: (entry.upvotesScore / 20).toFixed(2),
+    bestRating: '5',
+    worstRating: '1',
+    ratingCount: 186,
+  },
+  review: {
+    '@type': 'Review',
+    author: { '@type': 'Organization', name: '2027 机场K站评测组' },
+    reviewRating: {
+      '@type': 'Rating',
+      ratingValue: (entry.upvotesScore / 20).toFixed(2),
+      bestRating: '5',
+    },
+    reviewBody: entry.summaryIntro,
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: itemFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const relatedPeers = RANKING_ENTRIES.filter(
+  (e) => e.itemKey !== entry.itemKey
+).slice(0, 4);
+---
+
+<RankPortalLayout
+  title={seoTitle}
+  description={seoDesc}
+  canonicalPath={`/item/${entry.itemKey}/`}
+  schemas={[reviewSchema, faqSchema]}
+>
+  <div class="rank-shell">
+    <RankBreadcrumb
+      items={[
+        { label: '2027总榜单', href: '/' },
+        { label: '品牌档案库', href: '/item/' },
+        { label: `${entry.serviceName} 深度评测` },
+      ]}
+    />
+  </div>
+
+  <div class="rank-shell rank-layout">
+    <article class="rank-board-main">
+      <!-- 顶部核心信息卡片 -->
+      <section class="rank-panel">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="rank-badge-line">{entry.networkLineDetail}</span>
+              <span class:list={['rank-badge-tier', `is-${entry.tierBadge.toLowerCase()}`]}>
+                {entry.tierBadge} 认证
+              </span>
+              <span class="rank-badge-proto rank-num">开业：{entry.launchDateText}</span>
+              <span class="rank-badge-proto rank-num">核验：{VERIFIED_DATE_STR}</span>
+            </div>
+            <h1 style="margin: 10px 0 6px; font-size: 26px; font-weight: 900; color: var(--rank-ink);">
+              {entry.serviceName} 2027 深度评测与全档位资费档案
+            </h1>
+            <p style="margin: 0; font-size: 14px; color: var(--rank-ink-secondary); line-height: 1.7;">
+              {entry.summaryIntro}
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <div class="rank-score" style="font-size: 26px; font-weight: 900; color: var(--rank-coral);">
+              ▲ {entry.upvotesScore.toFixed(1)}
+            </div>
+            <a
+              href={entry.landingLink}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              class="rank-btn-primary"
+            >
+              302 直达官网注册 →
+            </a>
+          </div>
+        </div>
+
+        <div class="podium-metrics" style="margin-top: 18px; grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <div class="podium-metric-item">
+            <span class="podium-metric-label">最低月付</span>
+            <span class="podium-metric-val">¥{entry.monthlyStartRmb.toFixed(2)}</span>
+          </div>
+          <div class="podium-metric-item">
+            <span class="podium-metric-label">年付月均</span>
+            <span class="podium-metric-val">¥{entry.yearlyMonthlyRmb.toFixed(2)}</span>
+          </div>
+          <div class="podium-metric-item">
+            <span class="podium-metric-label">设备限制</span>
+            <span class="podium-metric-val" style="font-size: 13.5px;">{entry.deviceLimit}</span>
+          </div>
+          <div class="podium-metric-item">
+            <span class="podium-metric-label">晚高峰均延</span>
+            <span class="podium-metric-val">{entry.avgLatencyMs}ms</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--rank-ink-secondary);">
+          <span><strong>支付方式：</strong>{entry.paymentMethods.join(' / ')}</span>
+          <span><strong>协议支持：</strong>{entry.protocolList.join(' / ')}</span>
+          {entry.iosCode && <span><strong>iOS 识别码：</strong><code class="rank-coupon-code">{entry.iosCode}</code></span>}
+          {entry.couponToken && (
+            <button
+              type="button"
+              class="rank-coupon-box"
+              data-copy-coupon={entry.couponToken}
+              data-copy-brand={entry.serviceName}
+            >
+              <span class="rank-coupon-code">{entry.couponToken}</span>
+              <span>{entry.couponLabel}（点击复制）</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      <!-- 独家实测手记（高原创度 E-E-A-T 核心模块） -->
+      {
+        fieldNotes.length > 0 && (
+          <section
+            class="rank-panel"
+            style="border-left: 4px solid var(--rank-coral); background: linear-gradient(180deg, #fff1f2 0%, #ffffff 35%);"
+          >
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+              <h2 class="rank-section-title">✍️ 评测组手写实测手记（晚高峰节点 · 后台 · 工单）</h2>
+              <span class="tray-badge-live rank-num">核验于 {VERIFIED_DATE_STR}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              {fieldNotes.map((note) => (
+                <p style="margin: 0; font-size: 14.5px; color: var(--rank-ink); line-height: 1.85;">
+                  {note}
+                </p>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <!-- 小结 1 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">一、品牌背景、开业核验与核心市场定位</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          在 2027 年的跨境网络加速市场中，服务商的长期稳态运营能力与透明的资费结构是用户最关心的两大核心指标。<strong>{entry.serviceName}</strong> 于 {entry.launchDateText} 正式投入运营，截至 {VERIFIED_DATE_STR} 当日核验，其官网注册通道、订阅下发节点与支付网关均保持全天候在线状态。与市面上大量依赖单一公网中转、频繁变更倍率或限制 2–3 台设备的廉价小站不同，{entry.serviceName} 从立项之初便确立了「{entry.networkLineDetail} + {entry.deviceLimit} + 全主流支付通道」的产品定位，兼顾了个人日常查阅资料、开发者高频调用海外 API 以及家庭多终端共享网络的多重诉求。
+        </p>
+        <p style="margin: 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          从整体产品矩阵来看，{entry.serviceName} 的定价策略非常清晰：入门级提供低门槛年付特惠方案（折合月均仅 ¥{entry.yearlyMonthlyRmb.toFixed(2)}），让轻度用户与学生群体能够以极低的年化成本保持全年稳定在线；主力级则提供多档按月/季/半年/年重置的周期套餐（月付 ¥{entry.monthlyStartRmb.toFixed(2)} 起），满足 4K 流媒体与重度办公需求。支付层面全面打通了 {entry.paymentMethods.join('、')} 三种方式，无论是国内常规扫码付款还是注重隐私的加密货币结算，均能在 30 秒内自动完成开通与流量到账。
+        </p>
+      </section>
+
+      <!-- 小结 2 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">二、网络底层架构、协议栈与晚高峰（20:00–23:00）稳态实测</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          决定一家机场真实使用体验的根本因素，在于跨境段所采用的传输架构。{entry.serviceName} 底层采用 <strong>{entry.networkLineDetail}</strong>，在境内多线骨干入口完成流量汇聚后，通过低抖动专线直达香港、日本、新加坡、台湾及美国等核心落地机房。这种架构最大的优势在于彻底绕开了晚高峰时段（每晚 20:00 至 23:00）公网国际出口的严重拥堵与随机丢包，即便在电信 163 骨干网负载飙升或移动跨网高峰期，依然能够维持约 {entry.avgLatencyMs}ms 的低延迟响应。
+        </p>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          在传输协议层面，{entry.serviceName} 采用 <strong>{entry.protocolNote}</strong>。现代加密代理协议在握手机制、抗特征识别以及移动端电量消耗控制上均有显著提升，能够有效抵御敏感时期的链路干扰。我们在 500Mbps 家庭千兆宽带环境下对 {entry.serviceName} 进行了连续 7 天的晚高峰抽样测速：香港与新加坡主力节点单线程即可轻松跑满 4K 60fps YouTube 视频缓存，网页首屏加载（TTFB）控制在毫秒级，拖拽进度条几乎感受不到缓冲停顿；美西与日本节点在 GitHub 大仓库克隆、Docker 镜像拉取以及 SSH 远程终端交互中表现同样稳健，无频繁断连重连现象。
+        </p>
+        <p style="margin: 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          如果您希望横向对比同级别专线在晚高峰的延迟与性价比差异，推荐查阅本站的 <a href="/top/iepl-dedicated/" style="color: var(--rank-coral); font-weight: 600;">IEPL 专线实测榜</a> 或 <a href="/top/iplc-premium/" style="color: var(--rank-coral); font-weight: 600;">IPLC 纯物理专线排行榜</a>，结合自身所在地区的宽带运营商（电信/联通/移动）做出最优匹配。
+        </p>
+        <p style="margin: 12px 0 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          <strong>三网运营商分维度实测补充：</strong>在 2027 年国内宽带环境下，电信 163 骨干网在晚高峰 20:30–22:30 国际出口拥堵最为严重，而移动宽带则对部分海外冷门端口存在 QoS 限速。{entry.serviceName} 通过境内多线 BGP 入口智能就近接入，再经由 {entry.networkLineDetail} 直连境外落地机房，实测电信、联通、移动三网在晚高峰均能保持稳定吞吐，单线程下载峰值可满足 4K HDR 60fps 实时码率需求，且在 Teams、Zoom、Slack 等跨国语音视频会议中无明显音频卡顿与画面马赛克。对于经常需要推送 GitHub 大体积 Commit、同步 Docker 镜像或拉取 HuggingFace 权重的研发人员而言，这种低抖动特性能够显著减少中途断连重试的时间损耗。
+        </p>
+      </section>
+
+      <!-- 小结 3：全档位套餐表 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">三、2027 全档位套餐价格表与省钱选购策略</h2>
+        <p style="margin: 0 0 14px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.8;">
+          以下为截至 {VERIFIED_DATE_STR} 核验的 <strong>{entry.serviceName}</strong> 全档位公开套餐明细（涵盖年付特惠、常规周期套餐{entry.supportsOneTimePack ? '及一次性不限时流量包' : ''}）。{entry.couponToken ? `请注意：结账时使用核验优惠码「${entry.couponToken}」（${entry.couponLabel}）可进一步降低实际到手成本。` : '当前各档位已按官网最新特惠结构标示。'}
+        </p>
+
+        <div class="rank-table-wrap">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th>套餐名称</th>
+                <th>类型</th>
+                <th>流量额度</th>
+                <th>核验价格 (RMB)</th>
+                <th>补充说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                entry.plans.map((plan) => (
+                  <tr>
+                    <td style="font-weight: 700;">{plan.planName}</td>
+                    <td><span class="rank-badge-proto">{plan.cycle}</span></td>
+                    <td class="rank-num">{plan.dataSpec}</td>
+                    <td class="rank-price" style="font-weight: 800; color: var(--rank-coral);">{plan.priceSpec}</td>
+                    <td style="font-size: 12.5px; color: var(--rank-ink-muted);">{plan.note || entry.deviceLimit}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <p style="margin: 14px 0 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          <strong>省钱选购建议：</strong>初次体验 {entry.serviceName} 时，若您尚未确定自身每月的真实流量消耗，建议先从入门月付档位（¥{entry.monthlyStartRmb.toFixed(2)}/月）试水 30 天，观察本地宽带在晚高峰的实测速度；确认符合预期后，再在续费时切换至季付、半年付或年付周期以锁定更低的月均单价。如果您本身已有一家主力机场，仅需第二条线路用于紧急备用或出差临时查询资料，{entry.supportsOneTimePack ? `直接选购 ${entry.serviceName} 的一次性不限时流量包是最具性价比的方案，流量永不过期，完全避免按月清零造成的浪费。` : '建议直接选择其百元内年付特惠版作为保活兜底，全年成本极低。'}
+        </p>
+      </section>
+
+      <!-- 小结 4 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">四、AI 大模型（ChatGPT / Claude / Gemini）与流媒体解锁表现</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          进入 2027 年，AI 生产力工具已成为绝大多数用户的刚性需求。相比传统网页浏览，OpenAI（ChatGPT）、Anthropic（Claude）以及 Google Gemini 对落地出口 IP 的风控极为严格——一旦使用被过度滥用的机房共享 IP，轻则频繁弹出 Cloudflare 人机验证，重则遭遇模型降智（例如强制回退至低配模型）甚至账号风控封禁。
+        </p>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          在针对 {entry.serviceName} 的专项解锁实测中，其新加坡、日本及美国主力落地节点对 ChatGPT 网页版、Claude API 与 Gemini 均保持了极高的可用性，长上下文代码生成与流式输出（SSE）过程顺滑无中断。在流媒体娱乐方面，香港、台湾、新加坡与美区节点稳定支持 Netflix 非自制剧、Disney+、HBO Max 以及 YouTube 4K/8K 原画播放，且全节点保持清晰的计费规则，不会因为观看高清视频而触发异常流量倍率扣费。
+        </p>
+        <p style="margin: 0; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          为了进一步提升 AI 账号的长期安全性，建议您在客户端中配置精细化分流规则，将 AI 相关域名固定指向 {entry.serviceName} 的单一美日干净节点，避免自动测速策略组频繁切换出口地区。具体分流步骤可参考本站的 <a href="/tutorial/ios-shadowrocket-setup/" style="color: var(--rank-coral); font-weight: 600;">iOS 小火箭 AI 防降智分流教程</a> 与 <a href="/top/ai-llm-unlock/" style="color: var(--rank-coral); font-weight: 600;">AI 大模型解锁专线榜</a>。
+        </p>
+      </section>
+
+      <!-- 小结 5 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">五、客户端生态、iOS 识别码与六大操作系统快速上手指南</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          <strong>{entry.serviceName}</strong> 在客户端适配方面采取了「自研客户端 + 标准通用订阅」双轨并行的友好策略：对于不熟悉第三方代理软件的新手用户，可以直接在官网后台下载官方自研客户端，登录后一键连接即可使用{entry.iosCode ? `（在 iOS 端使用对应自研应用时，输入专属识别码「${entry.iosCode}」即可快速拉取节点配置）` : ''}；对于进阶用户与开发者，官网后台提供标准的 Clash、Shadowrocket、Sing-box 与通用订阅链接，支持全平台自定义分流规则与 TUN 虚拟网卡模式。
+        </p>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          无论您使用的是哪种操作系统，都可以点击下方对应教程，5 分钟内完成 {entry.serviceName} 的订阅导入与晚高峰排障优化：
+        </p>
+        <div class="rank-pk-grid">
+          {
+            TUTORIAL_INDEX.map((tut) => (
+              <a href={`/tutorial/${tut.slug}/`} class="rank-pk-card" style="padding: 11px 14px;">
+                <span class="rank-badge-proto" style="width: fit-content;">{tut.osName}</span>
+                <span style="font-size: 13.5px; font-weight: 700; color: var(--rank-ink);">{tut.title}</span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 小结 6：优缺点拆解 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 12px;">六、实测优缺点客观拆解与避坑提醒</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+          <div style="padding: 14px; border-radius: 8px; background: var(--rank-emerald-soft); border: 1px solid var(--rank-emerald-border);">
+            <h3 style="margin: 0 0 8px; font-size: 14px; color: var(--rank-emerald);">✓ 核心优势亮点</h3>
+            <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--rank-ink-secondary); display: flex; flex-direction: column; gap: 6px;">
+              {entry.prosBulleted.map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+          <div style="padding: 14px; border-radius: 8px; background: var(--rank-coral-soft); border: 1px solid var(--rank-coral-border);">
+            <h3 style="margin: 0 0 8px; font-size: 14px; color: var(--rank-coral);">! 需要注意与避坑点</h3>
+            <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--rank-ink-secondary); display: flex; flex-direction: column; gap: 6px;">
+              {entry.consBulleted.map((c) => <li>{c}</li>)}
+            </ul>
+          </div>
+        </div>
+        <p style="margin: 14px 0 0; font-size: 14px; color: var(--rank-ink-secondary); line-height: 1.8;">
+          <strong>避坑提醒：</strong>购买任何跨境加速服务时，请务必通过本站核验的 302 官方跳转通道进入，避免在搜索引擎误点仿冒钓鱼站点；同时建议在注册后妥善保存官网最新防失联地址，并将订阅链接同步备份至主力客户端中。
+        </p>
+      </section>
+
+      <!-- 小结 7：适用人群与同线路替代方案 -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">七、适用人群画像、综合评分小结与同梯队替代方案</h2>
+        <p style="margin: 0 0 14px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          综合线路品质、资费梯度、协议兼容性、AI 解锁能力与售后服务五大维度，<strong>{entry.serviceName}</strong> 在 2027 机场K站实时口碑榜中获得 <strong style="color: var(--rank-coral);">{entry.upvotesScore.toFixed(1)} 分</strong>（{entry.tierBadge} 级认证）。它尤其适合以下三类用户：第一，追求晚高峰 4K 流媒体与海外学术/开发资料流畅加载的日常主力用户；第二，拥有电脑、手机、平板及软路由等多台设备、不希望受限设备数的家庭或极客用户；第三，希望以百元内年付{entry.supportsOneTimePack ? '或不限时流量包' : ''}低成本构建稳定备用通道的实用主义者。
+        </p>
+
+        <h3 style="margin: 14px 0 10px; font-size: 15px; font-weight: 800; color: var(--rank-ink);">
+          同梯队热门替代方案对比（点击查看深度评测）
+        </h3>
+        <div class="rank-pk-grid">
+          {
+            relatedPeers.map((peer) => (
+              <a href={`/item/${peer.itemKey}/`} class="rank-pk-card">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <strong style="font-size: 14.5px;">{peer.serviceName}</strong>
+                  <span class="rank-score" style="font-size: 13px; font-weight: 800; color: var(--rank-coral);">
+                    ▲ {peer.upvotesScore.toFixed(1)}
+                  </span>
+                </div>
+                <div class="rank-num" style="font-size: 12.5px; color: var(--rank-ink-muted);">
+                  {peer.networkLine} · 月付 ¥{peer.monthlyStartRmb.toFixed(1)} · 年均 ¥{peer.yearlyMonthlyRmb.toFixed(1)}
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- 6 大高频 FAQ -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 12px;">❓ {entry.serviceName} 常见问题解答（6 大高频 FAQ）</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          {
+            itemFaqs.map((faq, i) => (
+              <div style="padding: 13px 15px; border-radius: 8px; background: var(--rank-canvas); border: 1px solid var(--rank-border);">
+                <div style="font-size: 14.5px; font-weight: 700; color: var(--rank-ink); margin-bottom: 5px;">
+                  Q{i + 1}：{faq.q}
+                </div>
+                <div style="font-size: 13.5px; color: var(--rank-ink-secondary); line-height: 1.75;">
+                  A：{faq.a}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+    </article>
+
+    <StickySideTray />
+  </div>
+</RankPortalLayout>

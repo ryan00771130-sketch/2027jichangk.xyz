@@ -1,0 +1,191 @@
+---
+import {
+  RANKING_ENTRIES,
+  TOP_CATEGORIES,
+  filterEntriesByCategory,
+} from '@board/rankings-store';
+
+const verifiedCoupons = RANKING_ENTRIES.filter((e) => e.couponToken).slice(0, 5);
+
+const matcherDataset = RANKING_ENTRIES.map((e) => ({
+  itemKey: e.itemKey,
+  serviceName: e.serviceName,
+  networkLine: e.networkLine,
+  monthlyStartRmb: e.monthlyStartRmb,
+  yearlyMonthlyRmb: e.yearlyMonthlyRmb,
+  gbUnitPrice: e.gbUnitPrice,
+  upvotesScore: e.upvotesScore,
+  supportsOneTimePack: e.supportsOneTimePack,
+  unlocksAi: e.unlocksAi,
+}));
+---
+
+<aside class="tray-aside" aria-label="选型工具与榜单索引">
+  <!-- 1. 3秒预算匹配器 -->
+  <section class="tray-card">
+    <div class="tray-card-head">
+      <h2 class="tray-card-title">⚡ 3 秒预算匹配器</h2>
+      <span class="tray-badge-live">实时计算</span>
+    </div>
+
+    <div class="tray-field">
+      <label class="tray-label" for="tray-budget-select">月付预算上限</label>
+      <select id="tray-budget-select" class="tray-select">
+        <option value="20" selected>¥20 以内（高性价比主力）</option>
+        <option value="25">¥25 以内（进阶 / 大流量）</option>
+        <option value="30">¥30 以内（全线 IPLC/BGP）</option>
+        <option value="999">预算不限（全部 15 家）</option>
+      </select>
+    </div>
+
+    <div class="tray-field">
+      <label class="tray-label" for="tray-need-select">核心使用场景</label>
+      <select id="tray-need-select" class="tray-select">
+        <option value="balanced" selected>综合晚高峰稳态（优先口碑）</option>
+        <option value="ai">AI 大模型解锁（ChatGPT / Claude）</option>
+        <option value="onetime">不限时流量包（轻度备用）</option>
+        <option value="cheap-gb">极低每 GB 单价（大流量下载）</option>
+      </select>
+    </div>
+
+    <div class="tray-match-box" id="tray-match-output" aria-live="polite"></div>
+  </section>
+
+  <!-- 2. 14个高频细分长尾榜单直达索引 -->
+  <section class="tray-card">
+    <div class="tray-card-head">
+      <h2 class="tray-card-title">📊 14 大细分专项榜</h2>
+    </div>
+    <ul class="tray-index-list">
+      {
+        TOP_CATEGORIES.map((cat) => {
+          const count = filterEntriesByCategory(cat.filterKey).length;
+          return (
+            <li>
+              <a class="tray-index-link" href={`/top/${cat.slug}/`}>
+                <span>{cat.shortLabel}</span>
+                <span class="tray-index-count rank-num">{count} 家</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <!-- 3. 最新核验有效优惠码动态速览 -->
+  <section class="tray-card">
+    <div class="tray-card-head">
+      <h2 class="tray-card-title">🎟️ 核验有效优惠码</h2>
+      <a href="/top/coupon-verified/" style="font-size: 12px; color: var(--rank-coral); font-weight: 600;">
+        全部 →
+      </a>
+    </div>
+    <div class="tray-coupon-list">
+      {
+        verifiedCoupons.map((item) => (
+          <div class="tray-coupon-item">
+            <div class="tray-coupon-top">
+              <a href={`/item/${item.itemKey}/`} class="tray-coupon-brand">
+                {item.serviceName}
+              </a>
+              <span class="tray-coupon-off">{item.couponLabel}</span>
+            </div>
+            <button
+              type="button"
+              class="tray-coupon-copy"
+              data-copy-coupon={item.couponToken}
+              data-copy-brand={item.serviceName}
+            >
+              <span class="rank-coupon-code">{item.couponToken}</span>
+              <span>点击复制</span>
+            </button>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</aside>
+
+<script is:inline define:vars={{ matcherDataset }}>
+  (() => {
+    const budgetEl = document.getElementById('tray-budget-select');
+    const needEl = document.getElementById('tray-need-select');
+    const outputEl = document.getElementById('tray-match-output');
+
+    const computeMatches = () => {
+      if (!budgetEl || !needEl || !outputEl) return;
+      const maxBudget = Number(budgetEl.value);
+      const need = needEl.value;
+
+      let pool = matcherDataset.filter((item) => item.monthlyStartRmb <= maxBudget);
+      if (need === 'ai') pool = pool.filter((item) => item.unlocksAi);
+      if (need === 'onetime') pool = pool.filter((item) => item.supportsOneTimePack);
+
+      if (need === 'cheap-gb') {
+        pool.sort((a, b) => a.gbUnitPrice - b.gbUnitPrice);
+      } else {
+        pool.sort((a, b) => b.upvotesScore - a.upvotesScore);
+      }
+
+      const top3 = pool.slice(0, 3);
+      if (top3.length === 0) {
+        outputEl.innerHTML =
+          '<div class="tray-match-sub">当前预算与场景下暂无完全匹配项，建议调高预算上限。</div>';
+        return;
+      }
+
+      outputEl.innerHTML = top3
+        .map(
+          (item, idx) => `
+          <a class="tray-match-item" href="/item/${item.itemKey}/">
+            <div>
+              <div class="tray-match-name">#${idx + 1} ${item.serviceName}</div>
+              <div class="tray-match-sub rank-num">${item.networkLine} · 口碑 ${item.upvotesScore} · ¥${item.gbUnitPrice.toFixed(3)}/GB</div>
+            </div>
+            <div class="tray-match-price rank-num">¥${item.monthlyStartRmb.toFixed(1)}/月</div>
+          </a>
+        `
+        )
+        .join('');
+    };
+
+    if (budgetEl && needEl) {
+      budgetEl.addEventListener('change', computeMatches);
+      needEl.addEventListener('change', computeMatches);
+      computeMatches();
+    }
+
+    // 全局 Toast 优惠码复制反馈（兼容侧边栏与主榜单）
+    const showToast = (msg) => {
+      let toast = document.getElementById('rank-global-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'rank-global-toast';
+        toast.className = 'rank-toast';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.classList.add('is-visible');
+      clearTimeout(window.__rankToastTimer);
+      window.__rankToastTimer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 2200);
+    };
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-copy-coupon]');
+      if (!btn) return;
+      const code = btn.getAttribute('data-copy-coupon');
+      const brand = btn.getAttribute('data-copy-brand') || '';
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast(`已复制 ${brand} 优惠码：${code}`);
+        });
+      } else {
+        showToast(`优惠码：${code}`);
+      }
+    });
+  })();
+</script>

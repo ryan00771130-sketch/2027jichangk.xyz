@@ -1,0 +1,74 @@
+---
+title: "macOS 2027 机场配置教程：Apple Silicon / Intel 端 Clash Verge Rev 与终端代理"
+category: "macOS 教程"
+summary: "详述 macOS 安装权限放行、订阅分流规则、Homebrew/Git 终端走代理以及休眠断流排查方案。"
+updatedAt: "2027-01-15"
+featuredItemKey: "dalaoyun"
+---
+import RankSpotlightCard from '@components/RankSpotlightCard.astro';
+
+## 一、macOS 2027 主流客户端选型与官方下载渠道
+
+在 macOS（Sonoma / Sequoia 及 2027 最新系统）上，客户端选择需严格区分 **Apple Silicon（M1/M2/M3/M4 芯片，对应 `aarch64`）** 与 **Intel 芯片（对应 `x64`）**。以下为开源免费且原生适配 VLESS、Trojan 与 Hysteria2 协议的官方下载源：
+
+- **Clash Verge Rev macOS 官方下载**：https://github.com/clash-verge-rev/clash-verge-rev/releases （M 系列芯片下载 `aarch64.dmg`，Intel 芯片下载 `x64.dmg`）
+- **Sing-box 官方苹果端仓库**：https://github.com/SagerNet/sing-box/releases （极客与开发者轻量化首选）
+- **ClashX Meta 开源仓库**：https://github.com/MetaCubeX/ClashX.Meta/releases （经典菜单栏交互风格）
+
+搭配稳定 IEPL 专线（如 [大佬云](/item/dalaoyun/) 或 [神行加速](/item/shenxing-jiasu/)）即可在 Mac 上获得丝滑的低延迟开发与影音体验。
+
+<RankSpotlightCard itemKey="dalaoyun" note="2024年7月稳健运营，IEPL 专线 + 200G/500G 不限时随心包，8折券 dly88" />
+
+## 二、解决 macOS「应用已损坏」或无法验证开发者提示
+
+由于开源代理软件未向苹果支付高昂的商业公证年费，首次将 `.dmg` 拖入「应用程序」文件夹并打开时，macOS Gatekeeper 可能会提示「无法打开，因为无法验证开发者」或「文件已损坏」。请按以下标准步骤安全放行：
+
+1. 打开 macOS「系统设置」→「隐私与安全性」→ 向下滚动至「安全性」区域，点击「仍要打开」并输入开机密码。
+2. 若直接提示「已损坏，无法打开」，请打开「终端（Terminal）」，执行以下命令清除隔离属性（Quarantine）：
+   `sudo xattr -r -d com.apple.quarantine "/Applications/Clash Verge.app"`
+3. 输入管理员密码回车后，重新双击图标即可正常启动。
+
+## 三、订阅导入、规则模式与菜单栏快捷切换
+
+启动 Clash Verge Rev 后，进入左侧「订阅」页面，粘贴从 [大佬云](/item/dalaoyun/)、[榴莲云](/item/liulianyun/) 或 [环球梯](/item/huanqiuti/) 后台复制的 Clash 订阅链接并点击导入。激活该配置后，点击顶部菜单栏的小图标，勾选「系统代理」并确保工作模式为「规则（Rule）」。日常使用中，您可以直接点击菜单栏图标快速测速并切换香港、日本、新加坡与美西节点，无需反复打开主窗口。
+
+## 四、开发者必看：Terminal / Homebrew / Git / Docker 终端走代理
+
+在 Mac 上做开发时，仅仅开启系统代理往往无法让终端里的 `brew install`、`git clone`、`curl` 或 Python `pip` 走代理。推荐两种标准配置方式：
+
+1. **推荐方案：开启 TUN 虚拟网卡模式**。在 Clash Verge Rev「设置」中安装服务模式并开启「Tun Mode」，开启后终端、VS Code、Cursor 以及所有桌面端 AI IDE 都会自动按规则分流，无需手动配置环境变量。
+2. **轻量方案：配置 Zsh 快捷别名**。打开 `~/.zshrc`，添加以下两行命令并执行 `source ~/.zshrc`：
+   - `alias proxy='export https_proxy=http://127.0.0.1:7897 http_proxy=http://127.0.0.1:7897 all_proxy=socks5://127.0.0.1:7897'`
+   - `alias unproxy='unset https_proxy http_proxy all_proxy'`
+   需要加速时在终端输入 `proxy`，关闭时输入 `unproxy`（端口号请以客户端实际混合端口为准）。
+
+## 五、macOS 晚高峰排障与合盖休眠断流修复
+
+MacBook 用户最常遇到的问题是「合盖休眠一晚后，次日唤醒打不开网页」。这是因为 macOS 休眠期间会挂起网络栈，导致旧的 TCP 连接与 DNS 缓存失效。排查与解决步骤如下：
+1. 在客户端菜单栏点击「刷新 DNS 缓存」或短暂关闭再重新打开「TUN 模式」。
+2. 进入「系统设置」→「网络」→ 检查当前 Wi-Fi 的 DNS 服务器是否被残留的代理 IP 锁定，建议保留自动获取或配置 `223.5.5.5` 作为国内上游。
+3. 若晚高峰出现明显抖动，建议在「代理」面板切换至延迟最低的 IEPL/IPLC 节点，或查阅 [2027 IEPL 专线实测榜](/top/iepl-dedicated/) 与 [百元内年付专项榜](/top/annual-under-100/) 配置第二备用订阅。
+
+## 六、多终端协同与延伸阅读
+
+全榜 15 家机场均不限制同时在线设备数，您可以将同一份订阅同步配置到您的 iPhone、Windows 台式机或家庭软路由中。推荐继续阅读：[Windows Clash Verge Rev 教程](/tutorial/windows-clash-verge-rev/)、[iOS 小火箭教程](/tutorial/ios-shadowrocket-setup/) 与 [Linux 代理配置教程](/tutorial/linux-mihomo-singbox-cli/)。
+
+## 七、macOS 机场配置 6 大高频 FAQ
+
+**Q1：M 系列芯片误装了 Intel (x64) 版本会怎样？**
+A：虽然通过 Rosetta 2 可以勉强运行，但会导致内存占用偏高且唤醒容易卡顿。强烈建议卸载后重新下载 `aarch64.dmg` 原生苹果芯片版本。
+
+**Q2：开启代理后，Mac 无法使用隔空投送（AirDrop）或接力怎么办？**
+A：这是由于 TUN 模式接管了局域网组播流量。请在客户端设置中开启「忽略局域网（Skip Proxy）」并确保 `local`、`.apple.com` 的本地发现段直连。
+
+**Q3：Safari 浏览器打不开网页，但 Chrome 正常是什么原因？**
+A：请检查 Safari 是否开启了「iCloud 专用代理（Private Relay）」，该功能会与本地代理客户端冲突，在「系统设置 → Apple ID → iCloud」中关闭专用代理即可恢复。
+
+**Q4：macOS 卸载代理软件后无法上网如何恢复？**
+A：打开「系统设置」→「网络」→ 点击当前 Wi-Fi →「详细信息」→「代理」，将网页代理（HTTP）、安全网页代理（HTTPS）与 SOCKS 代理全部关闭即可。
+
+**Q5：在 Mac 上访问 ChatGPT / Claude 频繁要求验证怎么办？**
+A：请在代理规则中将 AI 策略组固定指向美西或日本原生节点，避免使用香港节点或自动测速频繁跳 IP。
+
+**Q6：Mac 电脑可以同时运行 Surge、Clash Verge Rev 吗？**
+A：不建议同时开启两个代理软件的系统代理或 TUN 模式，会导致端口与路由表冲突。日常仅保留一款主力客户端运行即可。

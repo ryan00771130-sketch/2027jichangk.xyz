@@ -1,0 +1,219 @@
+---
+import RankPortalLayout from '@layouts/RankPortalLayout.astro';
+import RankBreadcrumb from '@components/RankBreadcrumb.astro';
+import StickySideTray from '@components/StickySideTray.astro';
+import {
+  TOP_CATEGORIES,
+  VERIFIED_DATE_STR,
+  filterEntriesByCategory,
+  type TopCategoryDef,
+} from '@board/rankings-store';
+
+export function getStaticPaths() {
+  return TOP_CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: TopCategoryDef;
+}
+
+const { category } = Astro.props;
+const entries = filterEntriesByCategory(category.filterKey);
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://2027jichangk.xyz';
+
+const topNames = entries.slice(0, 3).map((e) => e.serviceName).join('、');
+const seoTitle = `${category.shortLabel} 2027 排行榜：${entries.length}家核验IEPL与IPLC专线对比及优惠码 | 机场K站`;
+const seoDesc = `${category.description}当前共收录${entries.length}家核验服务商，头部推荐包括${topNames}等，全部不限设备数并支持支付宝、微信与USDT结算，附2027年最新实测口碑、全档位资费与核验优惠码一键复制。`;
+
+const catFaqs = [
+  {
+    q: `${category.shortLabel}榜单中哪几家综合表现最稳？`,
+    a: `根据 ${VERIFIED_DATE_STR} 最新核验数据，${category.shortLabel}榜单当前共有 ${entries.length} 家入围，综合排名前列的服务商为 ${topNames}，均支持不限设备数与主流客户端订阅。`,
+  },
+  {
+    q: `在${category.shortLabel}榜单选购时如何避坑？`,
+    a: `建议优先确认是否支持 IEPL/IPLC 物理专线、是否全节点 1x 倍率，以及是否提供支付宝/微信/USDT 结算；若作为第二备用线路，可优先考虑支持不限时一次性流量包的品牌。`,
+  },
+  {
+    q: `新手购买后如何在电脑和手机上快速配置？`,
+    a: `本榜所有服务商均提供自研一键客户端与通用订阅链接，可直接参考本站 Windows、macOS、iOS 与 Android 六大系统教程 5 分钟完成导入。`,
+  },
+];
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: category.title,
+  numberOfItems: entries.length,
+  itemListElement: entries.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.serviceName,
+    url: `${siteOrigin}/item/${item.itemKey}/`,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: catFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<RankPortalLayout
+  title={seoTitle}
+  description={seoDesc}
+  canonicalPath={`/top/${category.slug}/`}
+  schemas={[itemListSchema, faqSchema]}
+>
+  <div class="rank-shell">
+    <RankBreadcrumb
+      items={[
+        { label: '2027总榜单', href: '/' },
+        { label: '细分专项榜', href: '/top/' },
+        { label: category.shortLabel },
+      ]}
+    />
+  </div>
+
+  <div class="rank-shell rank-layout">
+    <div class="rank-board-main">
+      <section class="rank-panel">
+        <span class="tray-badge-live rank-num">核验日期 {VERIFIED_DATE_STR} · 共 {entries.length} 家入围</span>
+        <h1 style="margin: 10px 0 6px; font-size: 24px; font-weight: 800; color: var(--rank-ink);">
+          {category.title}
+        </h1>
+        <p style="margin: 0; font-size: 14px; color: var(--rank-ink-secondary); line-height: 1.7;">
+          {category.description}
+        </p>
+      </section>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        {
+          entries.map((item, idx) => (
+            <article class="rank-row-card">
+              <div class:list={['rank-index-badge rank-num', { 'is-top': idx < 3 }]}>
+                {String(idx + 1).padStart(2, '0')}
+              </div>
+
+              <div style="min-width: 0; display: flex; flex-direction: column; gap: 5px;">
+                <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                  <a href={`/item/${item.itemKey}/`} style="font-size: 16px; font-weight: 800; color: var(--rank-ink);">
+                    {item.serviceName}
+                  </a>
+                  <span class="rank-badge-line">{item.networkLine}</span>
+                  {item.protocolList.map((p) => (
+                    <span class="rank-badge-proto">{p}</span>
+                  ))}
+                </div>
+                <div style="font-size: 13px; color: var(--rank-ink-secondary);">
+                  {item.highlightTag}
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
+                <div>
+                  <div style="font-size: 11px; color: var(--rank-ink-muted);">最低月付</div>
+                  <div class="rank-price" style="font-size: 14px; font-weight: 800;">
+                    ¥{item.monthlyStartRmb.toFixed(1)}
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size: 11px; color: var(--rank-ink-muted);">年付月均</div>
+                  <div class="rank-price" style="font-size: 14px; font-weight: 800;">
+                    ¥{item.yearlyMonthlyRmb.toFixed(1)}
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size: 11px; color: var(--rank-ink-muted);">口碑总分</div>
+                  <div class="rank-score" style="font-size: 14px; font-weight: 800; color: var(--rank-coral);">
+                    ▲ {item.upvotesScore.toFixed(1)}
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+                <div style="display: flex; gap: 6px;">
+                  <a href={`/item/${item.itemKey}/`} class="rank-btn-ghost">评测</a>
+                  <a href={item.landingLink} target="_blank" rel="nofollow sponsored noopener noreferrer" class="rank-btn-primary">
+                    官网
+                  </a>
+                </div>
+                {item.couponToken && (
+                  <button
+                    type="button"
+                    class="rank-coupon-box"
+                    data-copy-coupon={item.couponToken}
+                    data-copy-brand={item.serviceName}
+                  >
+                    <span class="rank-coupon-code">{item.couponToken}</span>
+                    <span>复制</span>
+                  </button>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- 专项榜深度选型指南与 FAQ -->
+      <section class="rank-panel">
+        <h2 class="rank-section-title" style="margin-bottom: 10px;">一、{category.shortLabel} 核心评测标准与 2027 实测方法论</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          在 2027 年筛选「<strong>{category.shortLabel}</strong>」专题榜单时，我们拒绝仅凭官网宣传文案打分，而是坚持连续 7 天覆盖早中晚全时段（重点监控 20:00–23:00 晚高峰）的真实环境压测。本榜单重点核验四项硬指标：第一，电信、联通、移动三网在晚高峰的跨网丢包率、TCP 握手延迟与 4K 视频起播速度；第二，全档位套餐是否真正做到不限制同时在线设备数，以及全节点是否维持透明的 1x 计费倍率，杜绝隐藏高倍率流量消耗陷阱；第三，主流美日新港落地节点是否原生解锁 ChatGPT、Claude、Gemini 等 AI 大模型以及 Netflix、Disney+、YouTube 4K 流媒体；第四，是否完整支持支付宝、微信与 USDT 三通道便捷结算。截至 {VERIFIED_DATE_STR} 当日核验，共有 <strong>{entries.length} 家</strong>服务商达标入围，头部代表包括 {topNames}。
+        </p>
+
+        <h2 class="rank-section-title" style="margin: 18px 0 10px;">二、晚高峰线路架构对比与协议生态选型建议</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          从底层传输架构来看，2027 年主流高品质机场已全面向 IEPL 物理内网专线、全 IPLC 纯专线以及 BGP 多线智能调度演进。IEPL 与 IPLC 专线通过内网直通境外机房，能够彻底绕开公网国际出口在晚高峰的拥堵瓶颈，非常适合对延迟敏感的开发者、远程办公人士与 4K/8K 重度影音用户；而 BGP 多线智能调度结合专线级出口则在超大流量（1.5TB–2.0TB/月）商业档位上具备更优的成本优势。协议方面，VLESS 与 Trojan 原生加密协议在抗干扰能力、移动端省电表现以及 Clash Verge Rev / Shadowrocket / Sing-box 现代内核兼容性上均表现出色，建议优先选用支持这些现代协议栈的服务商。
+        </p>
+
+        <h2 class="rank-section-title" style="margin: 18px 0 10px;">三、不同预算与月均流量消耗的精准搭配方案</h2>
+        <p style="margin: 0 0 12px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          针对「{category.shortLabel}」场景，我们建议按照自身真实流量画像进行梯度选型：如果您属于轻度办公、学术检索或仅日常使用 ChatGPT 对话（月均消耗 30GB–60GB），直接选购
+          <a href="/top/annual-under-100/" style="color: var(--rank-coral); font-weight: 600;">百元内年付榜</a>
+          中的 ¥89–¥99/年特惠小包即可实现全年无忧在线；如果您每天观看 4K 流媒体、高频同步 GitHub/Docker 镜像或全家共享软路由（月均 150GB–500GB），建议选择 ¥19–¥40/月档位的主力 IEPL/IPLC 套餐；如果您已经拥有一家主力机场，强烈推荐再从
+          <a href="/top/one-time-pack/" style="color: var(--rank-coral); font-weight: 600;">不限时流量包榜</a>
+          中增配一份 30GB–247GB 的永久不限时流量包作为第二备用兜底，彻底告别单线临时维护带来的断网焦虑。
+        </p>
+
+        <h2 class="rank-section-title" style="margin: 18px 0 10px;">四、2027 选购避坑清单与全平台客户端快速部署</h2>
+        <p style="margin: 0 0 14px; font-size: 14.5px; color: var(--rank-ink-secondary); line-height: 1.85;">
+          下单前请务必注意三点避坑细节：第一，优先通过本站核验的 302 官方跳转通道注册，避免在搜索引擎误入高仿钓鱼站点；第二，结账前先到
+          <a href="/top/coupon-verified/" style="color: var(--rank-coral); font-weight: 600;">核验优惠码墙</a>
+          复制对应 6 折至 8 折券，同时留意部分优惠码是否标注「仅限月付」；第三，若在两家候选品牌间犹豫不决，可直接前往
+          <a href="/battle/" style="color: var(--rank-coral); font-weight: 600;">双边 PK 中心</a>
+          查看 1v1 参数对照。购买完成后，请参考本站
+          <a href="/tutorial/" style="color: var(--rank-coral); font-weight: 600;">六大系统客户端配置教程中心</a>
+          （覆盖 Windows、macOS、iOS、Android、Linux 与 OpenWrt 软路由），5 分钟即可完成订阅导入与 AI 防降智分流配置。
+        </p>
+
+        <h2 class="rank-section-title" style="margin: 18px 0 10px;">❓ {category.shortLabel} 常见问题 FAQ</h2>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          {
+            catFaqs.map((faq, idx) => (
+              <div style="padding: 12px 14px; border-radius: 8px; background: var(--rank-canvas); border: 1px solid var(--rank-border);">
+                <div style="font-size: 14px; font-weight: 700; color: var(--rank-ink); margin-bottom: 4px;">
+                  Q{idx + 1}：{faq.q}
+                </div>
+                <div style="font-size: 13.5px; color: var(--rank-ink-secondary); line-height: 1.7;">
+                  A：{faq.a}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+
+    <StickySideTray />
+  </div>
+</RankPortalLayout>

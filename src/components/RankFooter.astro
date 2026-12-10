@@ -1,0 +1,101 @@
+---
+import {
+  BATTLE_PAIRS,
+  RANKING_ENTRIES,
+  TOP_CATEGORIES,
+  TUTORIAL_INDEX,
+} from '@board/rankings-store';
+
+const topBrandsA = RANKING_ENTRIES.slice(0, 8);
+const topBrandsB = RANKING_ENTRIES.slice(8, 15);
+const topCats = TOP_CATEGORIES.slice(0, 14);
+---
+
+<footer class="rank-footer">
+  <div class="rank-shell">
+    <div class="rank-footer-grid">
+      <!-- 列1：核心品牌评测 01-08 -->
+      <div>
+        <h3 class="rank-footer-col-title">2027 旗舰品牌 (01–08)</h3>
+        <ul class="rank-footer-links">
+          {
+            topBrandsA.map((item) => (
+              <li>
+                <a href={`/item/${item.itemKey}/`}>{item.serviceName} 深度评测</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- 列2：精选品牌评测 09-15 -->
+      <div>
+        <h3 class="rank-footer-col-title">专线品牌档案 (09–15)</h3>
+        <ul class="rank-footer-links">
+          {
+            topBrandsB.map((item) => (
+              <li>
+                <a href={`/item/${item.itemKey}/`}>{item.serviceName} 资费评测</a>
+              </li>
+            ))
+          }
+          <li><a href="/">2027 机场推荐实时总榜</a></li>
+        </ul>
+      </div>
+
+      <!-- 列3：核心细分专项榜 (前7) -->
+      <div>
+        <h3 class="rank-footer-col-title">核心细分专项榜</h3>
+        <ul class="rank-footer-links">
+          {
+            topCats.slice(0, 7).map((cat) => (
+              <li>
+                <a href={`/top/${cat.slug}/`}>{cat.shortLabel}排行榜</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- 列4：专线协议榜 (后7) -->
+      <div>
+        <h3 class="rank-footer-col-title">专线与协议专项榜</h3>
+        <ul class="rank-footer-links">
+          {
+            topCats.slice(7, 14).map((cat) => (
+              <li>
+                <a href={`/top/${cat.slug}/`}>{cat.shortLabel}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- 列5：六大系统教程 + 双边 PK -->
+      <div>
+        <h3 class="rank-footer-col-title">六大系统教程 & 双边 PK</h3>
+        <ul class="rank-footer-links">
+          {
+            TUTORIAL_INDEX.map((tut) => (
+              <li>
+                <a href={`/tutorial/${tut.slug}/`}>{tut.osName} 客户端配置教程</a>
+              </li>
+            ))
+          }
+          {
+            BATTLE_PAIRS.slice(0, 4).map((bp) => (
+              <li>
+                <a href={`/battle/${bp.pair}/`}>{bp.headline.split('：')[0]}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="rank-footer-bottom">
+      <span>© 2027 机场K站（2027jichangk.xyz）· 2027机场推荐实时口碑排行榜</span>
+      <span>静态构建 · 302 跳转核验 · 六大系统全适配</span>
+    </div>
+  </div>
+</footer>

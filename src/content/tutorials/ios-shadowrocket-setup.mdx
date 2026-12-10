@@ -1,0 +1,71 @@
+---
+title: "iOS / iPadOS 2027 配置教程：小火箭 Shadowrocket 下载、AI 防降智分流与自研识别码"
+category: "iOS 教程"
+summary: "详解美区 App Store 下载小火箭、扫码导入订阅、ChatGPT/Claude 节点锁定与机场自研 iOS 识别码用法。"
+updatedAt: "2027-01-15"
+featuredItemKey: "liulianyun"
+---
+import RankSpotlightCard from '@components/RankSpotlightCard.astro';
+
+## 一、iOS 端 2027 主流代理工具与官方 App Store 下载链接
+
+由于苹果中国大陆区 App Store 政策限制，所有代理类客户端均需使用**非国区 Apple ID（如美区、港区或台区）**登录 App Store 下载。2027 年最受推荐的 iOS 客户端如下：
+
+- **Shadowrocket（小火箭）官方 App Store**：https://apps.apple.com/us/app/shadowrocket/id932747118 （一次性买断 $2.99，全协议支持、极省电，90% 用户的首选）
+- **Stash（Clash 生态 iOS 版）官方 App Store**：https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349 （原生兼容 Clash 规则配置）
+- **Sing-box 官方 App Store**：https://apps.apple.com/us/app/sing-box-vt/id6673731168 （免费开源，原生支持 VLESS / Hysteria2）
+
+此外，本站收录的 [神行加速](/item/shenxing-jiasu/)（识别码 `sxjs`）、[大佬云](/item/dalaoyun/)（识别码 `dly`）、[榴莲云](/item/liulianyun/)（识别码 `lly`）、[云界线](/item/yunjiexian/)（识别码 `yjx`）、[闪电鼠](/item/shandianshu/)（识别码 `sds`）与 [环球梯](/item/huanqiuti/)（识别码 `hqt`）均支持官方自研客户端与专属 iOS 识别码，对没有购买小火箭的新手极其友好。
+
+<RankSpotlightCard itemKey="liulianyun" note="IEPL 专线 + 金枕 ¥96/年特惠与 800G 大流量，iOS 识别码 lly，8折券 ll88" />
+
+## 二、小火箭 Shadowrocket 一键导入订阅与节点测速
+
+登录美区 App Store 下载 Shadowrocket 后（**切记：仅在 App Store 内切换外区账号，绝对不要在手机「设置 → iCloud」中登录他人共享账号，以防锁机**），按以下步骤导入订阅：
+
+1. 在 Safari 浏览器打开您的机场官网（如 [榴莲云](/item/liulianyun/) 或 [神行加速](/item/shenxing-jiasu/)），点击「一键导入 Shadowrocket」或「复制通用订阅链接」。
+2. 若选择手动导入：打开 Shadowrocket，点击右上角 `+` 号 → 类型选择 `Subscribe（订阅）` → 将链接粘贴到 `URL` 栏 → 备注填写机场名称 → 点击右上角「完成」。
+3. 回到首页，点击「连通性测试」查看各节点延迟，选择一个低延迟的香港/日本/新加坡 IEPL 节点，将顶部「全局路由」设置为 **配置（Config）**，最后打开顶部连接开关并在系统弹窗中允许添加 VPN 配置。
+
+## 三、如何配置精细化分流规则与 ChatGPT / Claude 防降智
+
+小火箭默认的简单路由可能无法精准区分国内外网站与 AI 域名，建议导入成熟的在线分流规则：
+1. 点击小火箭底部「配置」标签 → 点击右上角 `+` 号，导入社区维护的流媒体与 AI 分流配置（例如去广告与分流规则集），然后点击该配置文件选择「使用配置」。
+2. 在「配置」→「编辑规则」中，将 `openai.com`、`chatgpt.com`、`anthropic.com`、`claude.ai` 等域名单独指定到美西或日本原生节点。
+3. 这样一来，您刷微信、抖音、淘宝全部走本地直连，看 YouTube 走香港高速专线，用 ChatGPT/Claude 则自动走干净美日 IP，彻底告别频繁验证码与降智。更多 AI 专线对比可查看 [AI 大模型解锁专线榜](/top/ai-llm-unlock/)。
+
+## 四、机场自研客户端「iOS 识别码」使用指南
+
+如果您暂时不想购买 $2.99 的小火箭，可以直接使用机场提供的官方自研客户端方案：
+- 在机场后台查看专属 iOS 下载引导与识别码（例如神行加速 `sxjs`、大佬云 `dly`、榴莲云 `lly`、幕光加速 `mgjs`、浪网 `lw3`）。
+- 打开客户端后，在初始化弹窗或登录页输入对应识别码，系统会自动拉取最新防失联 API 与全部节点，登录后一键点击连接即可，零门槛上手。
+
+## 五、iOS 端晚高峰排障与后台省电保活技巧
+
+1. **订阅更新失败**：进入小火箭「设置」→「订阅」→ 开启「打开时更新」与「通过代理更新」，避免本地运营商 DNS 屏蔽导致无法刷新节点。
+2. **锁屏断流**：在「设置」→「按需连接」中开启「始终开启（Always On）」，可在 Wi-Fi 与 5G 蜂窝网络切换时自动毫秒级重连。
+3. **解决延迟飙升**：若移动 5G 晚高峰感觉变慢，建议优先选择支持 VLESS 或 Trojan 协议的 IEPL 专线（参考 [VLESS 原生协议榜](/top/vless-native/) 与 [核验优惠码墙](/top/coupon-verified/)）。
+
+## 六、全平台协同与相关教程
+
+您的 iPhone 与 iPad 配置完成后，可将同一订阅同步导入电脑端与路由器端。推荐阅读：[Windows 配置教程](/tutorial/windows-clash-verge-rev/)、[macOS 配置教程](/tutorial/macos-clash-verge-singbox/) 与 [Android 配置教程](/tutorial/android-clash-meta-flclash/)。
+
+## 七、iOS 小火箭配置 6 大高频 FAQ
+
+**Q1：切换美区 Apple ID 下载小火箭后，切回国内 ID 会影响使用吗？**
+A：完全不影响正常使用。只有在未来需要更新小火箭软件版本时，才需要临时切回美区 ID 点击更新。
+
+**Q2：小火箭顶部「全局路由」应该选配置、代理还是直连？**
+A：日常务必选择「配置（Config）」，即智能分流模式；「代理（Proxy）」等于全局翻墙，会导致国内 App 变慢且白白消耗流量。
+
+**Q3：为什么打开开关后显示已连接，但所有网页都打不开？**
+A：请先在首页点击「连通性测试」，确认当前选中的节点不是超时状态；若全部超时，请向左滑动订阅栏点击「更新」拉取最新节点，并检查手机套餐流量是否已耗尽。
+
+**Q4：小火箭的测速延迟（ms）是越低越好吗？**
+A：通常延迟越低（如 30ms–60ms）网页首屏打开越快，但观看 4K 视频还需要看节点带宽。建议优先选择标注 IEPL/IPLC 专线的香港、新加坡或日本节点。
+
+**Q5：iPad 上配置步骤和 iPhone 一样吗？**
+A：完全一致。美区 Apple ID 购买过一次小火箭后，登录同一账号在 iPad 上免费下载，且 15 家核验机场均不限制设备数，可直接导入同一订阅。
+
+**Q6：开启小火箭后手机发烫或耗电变快怎么办？**
+A：请检查是否开启了过于庞大的去广告规则集（几十万条域名会增加内存负担），精简为标准国内外分流 + AI 分流规则，并在设置中关闭不必要的日志记录即可显著降低功耗。

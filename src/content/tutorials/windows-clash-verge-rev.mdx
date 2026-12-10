@@ -1,0 +1,73 @@
+---
+title: "Windows 2027 机场配置教程：Clash Verge Rev 下载、订阅导入与 TUN 模式排障"
+category: "Windows 教程"
+summary: "涵盖 Windows 10/11 官方 GitHub 下载、Mihomo 内核订阅导入、系统代理与 TUN 虚拟网卡排障全流程。"
+updatedAt: "2027-01-15"
+featuredItemKey: "shenxing-jiasu"
+---
+import RankSpotlightCard from '@components/RankSpotlightCard.astro';
+
+## 一、2027 年 Windows 客户端选型与官方安全下载链接
+
+在 Windows 10 与 Windows 11 平台上，传统已停更的旧版客户端早已无法支持 **VLESS Reality、Hysteria2** 等 2027 年主流抗封锁协议。目前开源社区公认最稳定、内存占用最低且持续维护的桌面客户端是 **Clash Verge Rev**（基于 Rust + Mihomo 内核）以及 **v2rayN**。为了彻底避免下载到第三方篡改的捆绑木马包，请务必仅从以下官方 GitHub Releases 仓库获取安装包：
+
+- **Clash Verge Rev 官方 GitHub 下载**：https://github.com/clash-verge-rev/clash-verge-rev/releases （常规 64 位电脑选择 `Clash.Verge_x.x.x_x64-setup.exe`）
+- **v2rayN 官方 GitHub 下载**：https://github.com/2dust/v2rayN/releases （适合习惯轻量托盘管理与自定义 Xray/Sing-box 内核的进阶用户）
+- **Mihomo 内核官方项目主页**：https://github.com/MetaCubeX/mihomo
+
+如果您尚未选购支持 IEPL 物理专线且兼容 VLESS/Trojan 的服务商，可以直接搭配 2027 实时总榜冠军 [神行加速](/item/shenxing-jiasu/) 或亚军 [大佬云](/item/dalaoyun/) 进行快速部署。
+
+<RankSpotlightCard itemKey="shenxing-jiasu" note="IEPL 物理专线 + VLESS 原生协议，全档位不限设备数，8折券 sx0077" />
+
+## 二、安装初始化与订阅链接一键导入步骤
+
+下载完成并双击安装 Clash Verge Rev 后，首次启动界面默认为中文。接下来只需三步即可完成机场订阅导入：
+
+1. **获取订阅地址**：登录您购买的机场官网后台（例如 [神行加速](/item/shenxing-jiasu/)、[榴莲云](/item/liulianyun/) 或 [云界线](/item/yunjiexian/)），在「仪表盘」或「一键订阅」区域点击「复制 Clash 订阅链接」。
+2. **导入订阅配置文件**：打开 Clash Verge Rev 左侧导航栏的「订阅（Profiles）」，将复制好的 URL 粘贴至顶部输入框，点击右侧「导入（Import）」。当下方卡片出现绿色成功提示并显示剩余流量与到期时间时，单击该卡片将其设为当前激活配置。
+3. **开启系统代理与测速选点**：切换到左侧「设置（Settings）」，打开「系统代理（System Proxy）」开关；随后进入「代理（Proxies）」，保持顶部的「规则（Rule）」模式，点击右上角的闪电测速图标，在延迟最低（通常 25ms–45ms）的香港、日本或新加坡 IEPL 节点上单击选中即可正常访问海外网站。
+
+## 三、深度解析 TUN 虚拟网卡模式与 UWP/终端接管
+
+许多 Windows 新手在开启「系统代理」后，会发现 Chrome/Edge 浏览器可以正常打开 Google 和 YouTube，但 **Git 克隆代码、npm/pip 安装依赖、PowerShell 命令行、Steam 游戏客户端或部分 UWP 商店应用**依然无法走代理。这是因为系统代理仅对遵循 HTTP/SOCKS 环境变量的应用生效，无法拦截底层 TCP/UDP 流量。
+
+解决这一问题的终极方案是开启 **TUN 虚拟网卡模式**：
+1. 进入 Clash Verge Rev「设置」→ 找到「服务模式（Service Mode）」，点击右侧盾牌图标安装系统守护服务（需在 Windows UAC 弹窗中点击「是」授权管理员权限）。
+2. 服务安装成功并显示绿色圆点后，打开「虚拟网卡模式（Tun Mode）」开关。
+3. 开启后，Clash Verge Rev 会在 Windows 网络适配器中创建一张虚拟网卡，自动接管全系统所有软件、游戏与终端的流量，同时依然严格遵守「规则模式」——国内网站直连不消耗机场流量，海外与 AI 流量自动走专线节点。
+
+## 四、AI 大模型（ChatGPT / Claude / Gemini）防降智分流配置
+
+2027 年 OpenAI、Anthropic 与 Google 对出口 IP 风控极为严苛。如果您开启了「自动选择（URL-Test）」策略组，节点每隔几分钟就可能在香港、新加坡和美国之间来回切换，极易触发 ChatGPT 降智或 Claude 账号风控。建议在「代理」页面中，将 `OpenAI` / `AI 专线` 策略组手动锁定为一个固定的**美国或日本干净原生节点**；若您尚未拥有支持原生 AI 解锁的专线，可查阅 [AI 大模型解锁专线榜](/top/ai-llm-unlock/) 与 [IEPL 物理专线实测榜](/top/iepl-dedicated/)。
+
+## 五、晚高峰（20:00–23:00）延迟飙升与断流排障清单
+
+如果晚高峰出现网页打不开、测速全部显示 Timeout 或速度骤降，请按以下顺序逐项排查：
+1. **核对系统时间**：VLESS 与 Trojan 协议要求本地系统时间与标准时间误差不超过 90 秒。右键点击 Windows 任务栏右下角时间 →「调整日期和时间」→ 点击「立即同步」。
+2. **关闭冲突软件**：同时开启多个 VPN、网游加速器或浏览器代理插件（如 SwitchyOmega 冲突规则）会导致端口抢占。请彻底退出其他代理软件后重试。
+3. **检查防火墙与杀毒拦截**：Windows Defender 或第三方安全软件偶尔会误杀 `mihomo.exe` 内核文件，请将 Clash Verge Rev 安装目录加入白名单。
+4. **更新订阅与切换节点**：机场偶尔会维护入口 IP，请在「订阅」页面点击刷新图标拉取最新节点列表，或切换至备用线路（推荐参考 [不限时流量包专项榜](/top/one-time-pack/) 配置第二备用订阅）。
+
+## 六、Windows 端日常维护与多平台协同建议
+
+建议在 Clash Verge Rev「设置」中开启「开机自启」与「静默启动」，并将订阅自动更新间隔设置为 `24 小时`。如果您同时使用苹果手机或软路由，建议延伸阅读本站的 [macOS 客户端教程](/tutorial/macos-clash-verge-singbox/)、[iOS 小火箭配置教程](/tutorial/ios-shadowrocket-setup/) 与 [OpenWrt 软路由透明代理教程](/tutorial/openwrt-openclash-router/)，实现全屋全终端无缝协同。
+
+## 七、Windows 机场配置 6 大高频 FAQ
+
+**Q1：点击导入订阅提示 `Failed to fetch` 或超时怎么办？**
+A：通常是因为当地宽带 DNS 污染了机场的常规订阅域名。请前往机场官网后台切换「备用订阅链接」，或在手机端开启流量后复制订阅并开启「使用系统代理更新」重试。
+
+**Q2：开启系统代理后，关闭 Clash Verge Rev 导致浏览器彻底断网怎么修复？**
+A：这是因为异常退出软件导致 Windows 代理设置未自动还原。打开 Windows「设置」→「网络和 Internet」→「代理」→ 手动关闭「使用代理服务器」即可立刻恢复上网。
+
+**Q3：规则模式（Rule）和全局模式（Global）有什么区别？**
+A：日常强烈推荐使用「规则模式」，国内网站（微信、淘宝、B站）自动直连不耗流量，海外网站走专线；「全局模式」会让所有流量都绕道海外，不仅国内变慢还会浪费套餐流量，仅在排查特殊网站无法打开时临时使用。
+
+**Q4：为什么开启 TUN 模式后，局域网打印机或 NAS 无法访问？**
+A：请检查配置文件中的 `skip-proxy` 或路由排除列表，确保 `192.168.0.0/16`、`10.0.0.0/8`、`172.16.0.0/12` 等局域网私网段处于直连（DIRECT）状态。
+
+**Q5：Windows 11 休眠唤醒后节点全部不通怎么办？**
+A：部分主板网卡休眠会导致虚拟网卡句柄失效。在 Clash Verge Rev 托盘图标右键点击「重启内核」，或关闭再重新打开一次 TUN 模式即可秒级恢复。
+
+**Q6：一台电脑可以同时导入两家机场的订阅吗？**
+A：完全可以。在「订阅」页面可以同时导入主力月付机场（如 [神行加速](/item/shenxing-jiasu/)）与备用不限时机场（如 [光速云](/item/guangsuyun/)），随时一键切换，彻底告别单线维护焦虑。

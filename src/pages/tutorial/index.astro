@@ -1,0 +1,71 @@
+---
+import RankPortalLayout from '@layouts/RankPortalLayout.astro';
+import RankBreadcrumb from '@components/RankBreadcrumb.astro';
+import StickySideTray from '@components/StickySideTray.astro';
+import { TUTORIAL_INDEX, VERIFIED_DATE_STR } from '@board/rankings-store';
+
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://2027jichangk.xyz';
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2027 六大主流操作系统机场客户端配置与排障教程合集',
+  numberOfItems: TUTORIAL_INDEX.length,
+  itemListElement: TUTORIAL_INDEX.map((t, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: t.title,
+    url: `${siteOrigin}/tutorial/${t.slug}/`,
+  })),
+};
+---
+
+<RankPortalLayout
+  title="2027 六大系统机场客户端配置与排障教程聚合中心：Windows/macOS/iOS/Android | 机场K站"
+  description="2027年全平台机场客户端配置与晚高峰排障教程中心，完整覆盖Windows Clash Verge Rev、macOS、iOS小火箭Shadowrocket、Android FlClash、Linux Mihomo与OpenWrt软路由六大操作系统，提供官方安全下载链接与AI防降智分流规则。"
+  canonicalPath="/tutorial/"
+  schemas={[itemListSchema]}
+>
+  <div class="rank-shell">
+    <RankBreadcrumb
+      items={[
+        { label: '2027总榜单', href: '/' },
+        { label: '六大系统配置教程' },
+      ]}
+    />
+  </div>
+
+  <div class="rank-shell rank-layout">
+    <div class="rank-board-main">
+      <section class="rank-panel">
+        <span class="tray-badge-live rank-num">核验于 {VERIFIED_DATE_STR} · 共 {TUTORIAL_INDEX.length} 篇全栈指南</span>
+        <h1 style="margin: 10px 0 6px; font-size: 24px; font-weight: 900; color: var(--rank-ink);">
+          2027 六大主流操作系统客户端配置与排障教程中心
+        </h1>
+        <p style="margin: 0; font-size: 14px; color: var(--rank-ink-secondary); line-height: 1.7;">
+          涵盖 Windows、macOS、iOS、Android、Linux 与 OpenWrt 软路由全平台，每篇均提供官方 GitHub / App Store 下载渠道、订阅导入步骤、AI 防降智分流与晚高峰排障清单。
+        </p>
+      </section>
+
+      <div class="rank-tut-list">
+        {
+          TUTORIAL_INDEX.map((tut) => (
+            <a href={`/tutorial/${tut.slug}/`} class="rank-tut-card">
+              <span class="rank-badge-line" style="width: fit-content;">{tut.osName}</span>
+              <div style="font-size: 15px; font-weight: 800; color: var(--rank-ink); line-height: 1.4;">
+                {tut.title}
+              </div>
+              <div style="font-size: 13px; color: var(--rank-ink-muted); line-height: 1.6;">
+                {tut.summary}
+              </div>
+              <span style="margin-top: auto; font-size: 12.5px; font-weight: 700; color: var(--rank-coral);">
+                阅读完整教程 →
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <StickySideTray />
+  </div>
+</RankPortalLayout>
